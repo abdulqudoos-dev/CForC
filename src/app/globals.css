@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #fbfaf7;
+  --paper-2: #f4f1ea;
+  --ink: #0f0e17;
+  --ink-2: #2a2833;
+  --muted: #6b6977;
+  --line: #e7e3da;
+  --brand: #4f46e5;
+  --brand-2: #ff5a36;
+  --lime: #d9f99d;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-lime: var(--lime);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-instrument), Georgia, serif;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.2s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: color-mix(in oklab, var(--brand) 22%, transparent); }
+
+/* Resume fonts */
+.font-cv-sans { font-family: var(--font-geist-sans), Inter, Arial, sans-serif; }
+.font-cv-serif { font-family: var(--font-source-serif), Georgia, "Times New Roman", serif; }
+.font-cv-grotesk { font-family: var(--font-grotesk), "Helvetica Neue", Arial, sans-serif; }
+.font-cv-mono { font-family: var(--font-geist-mono), ui-monospace, monospace; }
+
+/* Subtle noise + grid backgrounds */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.bg-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--ink) 12%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.text-gradient {
+  background: linear-gradient(100deg, var(--brand) 10%, #a855f7 45%, var(--brand-2) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.shimmer {
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--brand) 18%, transparent), transparent);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+.paper-shadow {
+  box-shadow:
+    0 1px 2px rgb(15 14 23 / 0.06),
+    0 8px 24px -6px rgb(15 14 23 / 0.12),
+    0 30px 60px -20px rgb(15 14 23 / 0.18);
+}
+.scrollbar-thin { scrollbar-width: thin; scrollbar-color: #d6d2c8 transparent; }
+
+/* Page-break guides shown on screen only */
+.cv-guides { position: relative; }
+.cv-guides::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--page-h) - 1px),
+    rgb(244 63 94 / 0.55) calc(var(--page-h) - 1px),
+    rgb(244 63 94 / 0.55) var(--page-h)
+  );
+  mask-image: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 12px);
+}
+
+/* Print: only the print portal renders */
+#print-portal { display: none; }
+@media print {
+  html, body { background: white !important; }
+  body > *:not(#print-portal) { display: none !important; }
+  #print-portal { display: block !important; }
+  #print-portal .cv-page { box-shadow: none !important; }
+  .break-inside-avoid { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
