@@ -40,7 +40,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted">
-            The AI CV and cover letter studio that keeps you specific — and truthful. 3 CVs free, then $15 once. No subscription.
+            The AI CV and cover letter studio that keeps you specific — and truthful. 3 CVs free, then $15/month. Cancel anytime.
           </p>
         </div>
         {COLS.map((c) => (
@@ -60,7 +60,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6">
-          <span>© 2026 CForC. Built for job seekers, not subscriptions.</span>
+          <span>© 2026 CForC. Built for job seekers.</span>
           <span>Your documents are stored on your device until you choose to sync.</span>
         </div>
       </div>

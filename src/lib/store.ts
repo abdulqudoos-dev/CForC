@@ -46,6 +46,8 @@ interface State {
   /** Supabase user the local data belongs to (null = guest / local-only). */
   ownerId: string | null;
   plan: Plan;
+  /** When the current Premium month ends (ISO), if known. */
+  premiumUntil: string | null;
   /** Not persisted. */
   sync: SyncStatus;
   upgradeOpen: boolean;
@@ -123,6 +125,7 @@ export const useStore = create<State>()(
 
       ownerId: null,
       plan: "free",
+      premiumUntil: null,
       sync: "local",
       upgradeOpen: false,
       blockedCvIds: [],

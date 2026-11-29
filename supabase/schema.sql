@@ -5,7 +5,8 @@
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Plans: free = 3 CVs, premium = unlimited.
+-- Plans: free = 3 CVs, premium ($15/month) = unlimited while premium_until is in the future
+-- (null = no end date, e.g. a manual grant).
 -- Users can READ their plan but never change it (no write policies);
 -- upgrades happen from the dashboard / a payment webhook (service role).
 -- ---------------------------------------------------------------------
@@ -13,8 +14,10 @@ create table if not exists public.user_plans (
   user_id       uuid primary key references auth.users(id) on delete cascade,
   plan          text not null default 'free' check (plan in ('free', 'premium')),
   premium_since timestamptz,
+  premium_until timestamptz,
   updated_at    timestamptz not null default now()
 );
+alter table public.user_plans add column if not exists premium_until timestamptz;
 
 -- Profile: links, application answers and AI context (one JSON document per user).
 create table if not exists public.profiles (
@@ -142,7 +145,8 @@ begin
   if exists (select 1 from public.resumes where user_id = new.user_id and id = new.id) then
     return new;
   end if;
-  select plan into v_plan from public.user_plans where user_id = new.user_id;
+  select plan into v_plan from public.user_plans
+   where user_id = new.user_id and (premium_until is null or premium_until > now());
   if coalesce(v_plan, 'free') = 'premium' then
     return new;
   end if;
@@ -198,8 +202,12 @@ revoke all on function public.enforce_cv_limit() from public, anon, authenticate
 revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
--- To give someone Premium (until payments are connected), run:
---   insert into public.user_plans (user_id, plan, premium_since)
---   select id, 'premium', now() from auth.users where email = 'someone@example.com'
---   on conflict (user_id) do update set plan = 'premium', premium_since = now(), updated_at = now();
+-- To give someone one month of Premium (until payments are connected), run:
+--   insert into public.user_plans (user_id, plan, premium_since, premium_until)
+--   select id, 'premium', now(), now() + interval '1 month' from auth.users where email = 'someone@example.com'
+--   on conflict (user_id) do update
+--     set plan = 'premium', premium_since = coalesce(user_plans.premium_since, now()),
+--         premium_until = greatest(coalesce(user_plans.premium_until, now()), now()) + interval '1 month',
+--         updated_at = now();
+-- A payment webhook (Stripe invoice.paid) should do the same with premium_until = the period end.
 -- ---------------------------------------------------------------------

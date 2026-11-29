@@ -34,7 +34,7 @@ export default function Home() {
               description: SITE.tagline,
               offers: [
                 { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-                { "@type": "Offer", name: "Premium (one-time)", price: "15", priceCurrency: "USD" },
+                { "@type": "Offer", name: "Premium (monthly)", price: "15", priceCurrency: "USD", priceSpecification: { "@type": "UnitPriceSpecification", price: "15", priceCurrency: "USD", billingDuration: "P1M", unitCode: "MON" } },
               ],
             },
             {
@@ -80,7 +80,7 @@ export default function Home() {
                 <Zap className="size-4 text-amber-500" /> Ready in ~2 minutes
               </span>
               <span className="flex items-center gap-1.5">
-                <Lock className="size-4 text-brand" /> 3 CVs free · No subscription
+                <Lock className="size-4 text-brand" /> 3 CVs free · Cancel anytime
               </span>
             </div>
           </div>

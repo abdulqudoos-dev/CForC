@@ -52,6 +52,12 @@ function stamp(c: Coll, v: unknown): number {
   return (v as { updatedAt?: number }).updatedAt ?? 0;
 }
 
+/** Premium only counts while premium_until is in the future (null = no end date). */
+function effectivePlan(row: { plan?: string; premium_until?: string | null } | null): Plan {
+  if (row?.plan !== "premium") return "free";
+  return !row.premium_until || Date.parse(row.premium_until) > Date.now() ? "premium" : "free";
+}
+
 let sb: SupabaseClient | null = null;
 let userId: string | null = null;
 let unsub: (() => void) | null = null;
@@ -73,7 +79,7 @@ async function fetchAll(client: SupabaseClient) {
   const [rows, profile, plan, shares] = await Promise.all([
     Promise.all(COLLS.map((c) => client.from(TABLE[c]).select("id,data,updated_at"))),
     client.from("profiles").select("data").maybeSingle(),
-    client.from("user_plans").select("plan").maybeSingle(),
+    client.from("user_plans").select("plan,premium_until").maybeSingle(),
     client.from("shared_cvs").select("id,resume_id,created_at,updated_at"),
   ]);
   for (const r of rows) if (r.error) throw r.error;
@@ -82,7 +88,8 @@ async function fetchAll(client: SupabaseClient) {
   return {
     byColl,
     profile: (profile.data?.data ?? null) as Partial<Profile> | null,
-    plan: ((plan.data?.plan as Plan) ?? "free") as Plan,
+    plan: effectivePlan(plan.data),
+    premiumUntil: (plan.data?.premium_until as string | null) ?? null,
     shares: (shares.data ?? []) as { id: string; resume_id: string | null; created_at: string; updated_at: string }[],
   };
 }
@@ -161,6 +168,7 @@ export async function startSync(user: User) {
   useStore.setState({
     ownerId: user.id,
     plan: cloud.plan,
+    premiumUntil: cloud.premiumUntil,
     blockedCvIds: mode === "replace" ? [] : st.blockedCvIds,
     resumes: byNewest([...merged.resumes.values()] as Resume[]),
     letters: byNewest([...merged.letters.values()] as CoverLetter[]),
@@ -280,8 +288,8 @@ export async function flush() {
 
 export async function refreshPlan() {
   if (!sb) return;
-  const { data } = await sb.from("user_plans").select("plan").maybeSingle();
-  if (data?.plan) useStore.setState({ plan: data.plan as Plan });
+  const { data } = await sb.from("user_plans").select("plan,premium_until").maybeSingle();
+  useStore.setState({ plan: effectivePlan(data), premiumUntil: (data?.premium_until as string | null) ?? null });
 }
 
 export function stopSync() {
@@ -310,6 +318,7 @@ export async function signOutEverywhere() {
     profile: emptyProfile(),
     ownerId: null,
     plan: "free",
+    premiumUntil: null,
     blockedCvIds: [],
     lastSyncAt: 0,
     sync: "local",

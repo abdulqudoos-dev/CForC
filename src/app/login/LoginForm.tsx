@@ -7,7 +7,7 @@ import { ArrowLeft, Check, Lock, Mail, ShieldCheck, Sparkles } from "lucide-reac
 import { Logo } from "@/components/Logo";
 import { Button, Input, Label } from "@/components/ui";
 import { supabase } from "@/lib/supabase/client";
-import { FREE_CV_LIMIT, PREMIUM_PRICE, supabaseEnabled } from "@/lib/supabase/config";
+import { FREE_CV_LIMIT, PREMIUM_LABEL, supabaseEnabled } from "@/lib/supabase/config";
 import { cn } from "@/lib/utils";
 
 type Mode = "signin" | "signup" | "magic" | "forgot";
@@ -100,7 +100,7 @@ export function LoginForm() {
           <ul className="mt-8 space-y-3 text-white/80">
             {[
               `${FREE_CV_LIMIT} CVs free, every feature included`,
-              `Premium: unlimited CVs for ${PREMIUM_PRICE}, one time`,
+              `Premium: unlimited CVs for ${PREMIUM_LABEL}, cancel anytime`,
               "Your data syncs across devices and stays private to you",
             ].map((x) => (
               <li key={x} className="flex items-center gap-3">

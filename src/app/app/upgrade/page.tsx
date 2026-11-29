@@ -8,10 +8,12 @@ import { Button, buttonClass } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { refreshPlan } from "@/lib/sync";
-import { FREE_CV_LIMIT, PREMIUM_PRICE } from "@/lib/supabase/config";
+import { FREE_CV_LIMIT, PREMIUM_LABEL, PREMIUM_PRICE } from "@/lib/supabase/config";
 
-/** Set NEXT_PUBLIC_CHECKOUT_URL to a Stripe Payment Link (or any checkout) to take payments. */
+/** Set NEXT_PUBLIC_CHECKOUT_URL to a Stripe Payment Link (monthly) to take payments. */
 const CHECKOUT_URL = process.env.NEXT_PUBLIC_CHECKOUT_URL ?? "";
+/** Set NEXT_PUBLIC_BILLING_PORTAL_URL to the Stripe customer portal link so members can cancel. */
+const PORTAL_URL = process.env.NEXT_PUBLIC_BILLING_PORTAL_URL ?? "";
 
 export default function UpgradePage() {
   return (
@@ -23,6 +25,7 @@ export default function UpgradePage() {
 
 function Inner() {
   const plan = useStore((s) => s.plan);
+  const premiumUntil = useStore((s) => s.premiumUntil);
   const count = useStore((s) => s.resumes.length);
   const { user } = useAuth();
   const [checking, setChecking] = useState(false);
@@ -36,6 +39,18 @@ function Inner() {
         </span>
         <h1 className="mt-5 font-display text-5xl">You&apos;re on Premium</h1>
         <p className="mt-2 text-muted">Unlimited CVs, letters and everything else. Thank you for supporting CForC.</p>
+        {premiumUntil && (
+          <p className="mt-4 text-sm text-muted">
+            Current period ends {new Date(premiumUntil).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}. It renews automatically unless you cancel.
+          </p>
+        )}
+        {PORTAL_URL ? (
+          <a href={PORTAL_URL} className={buttonClass("outline", "md", "mt-6")}>
+            Manage or cancel subscription
+          </a>
+        ) : (
+          <p className="mt-6 text-xs text-muted">Need to cancel? Reply to your receipt email and we&apos;ll cancel it the same day.</p>
+        )}
       </main>
     );
 
@@ -44,7 +59,7 @@ function Inner() {
       <div className="text-center">
         <h1 className="font-display text-5xl tracking-tight">Go Premium</h1>
         <p className="mt-2 text-muted">
-          You&apos;ve used {Math.min(count, FREE_CV_LIMIT)} of your {FREE_CV_LIMIT} free CVs. One payment, unlimited everything.
+          You&apos;ve used {Math.min(count, FREE_CV_LIMIT)} of your {FREE_CV_LIMIT} free CVs. Unlimited everything for {PREMIUM_LABEL} — cancel anytime.
         </p>
       </div>
       <div className="mt-10 grid gap-5 md:grid-cols-2">
@@ -65,7 +80,7 @@ function Inner() {
           <div className="text-sm font-medium text-white/70">Premium</div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-display text-5xl">{PREMIUM_PRICE}</span>
-            <span className="text-sm text-white/60">one time</span>
+            <span className="text-sm text-white/60">per month</span>
           </div>
           <ul className="mt-5 space-y-2.5 text-sm">
             {PREMIUM_FEATURES.map((f) => (
@@ -76,7 +91,7 @@ function Inner() {
           </ul>
           {checkout ? (
             <a href={checkout} className={buttonClass("secondary", "lg", "mt-6 w-full")}>
-              Pay {PREMIUM_PRICE} — unlock Premium
+              Subscribe — {PREMIUM_LABEL}
             </a>
           ) : (
             <div className="mt-6 rounded-xl bg-white/10 p-3 text-center text-sm text-white/80">Online checkout is being set up. It&apos;ll be available here very soon.</div>

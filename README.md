@@ -21,9 +21,9 @@ What you get: email + password sign-up (with email confirmation), magic-link sig
 
 ### Plans
 - **Free:** 3 CVs (tailored copies count), every feature.
-- **Premium:** $15 one time, unlimited CVs.
+- **Premium:** $15/month, unlimited CVs while `user_plans.premium_until` is in the future (null = no end date). When it lapses, existing CVs stay editable; only new ones beyond 3 are blocked.
 - The limit is enforced **in the database** (`enforce_cv_limit` trigger) and in the UI (upgrade dialog). Users can read but never change their plan.
-- **Taking payments:** create a Stripe Payment Link for $15 and set `NEXT_PUBLIC_CHECKOUT_URL` to it — the upgrade page links there with the user's email and id (`client_reference_id`). Then mark buyers Premium, either manually with the SQL at the bottom of `schema.sql`, or with a Stripe webhook using the service role key (next step).
+- **Taking payments:** create a Stripe Payment Link for a $15 monthly subscription and set `NEXT_PUBLIC_CHECKOUT_URL` to it — the upgrade page links there with the user's email and id (`client_reference_id`). Set `NEXT_PUBLIC_BILLING_PORTAL_URL` to your Stripe customer portal link so members can cancel. Until a webhook is added, grant months manually with the SQL at the bottom of `schema.sql`; later, a Stripe webhook (`invoice.paid` → set `premium_until` to the period end) using the service role key automates it.
 
 ## Quick start
 

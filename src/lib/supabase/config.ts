@@ -6,3 +6,6 @@ export const supabaseEnabled = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 export const FREE_CV_LIMIT = 3;
 export const PREMIUM_PRICE = "$15";
+export const PREMIUM_PERIOD = "month";
+/** e.g. "$15/month" */
+export const PREMIUM_LABEL = `${PREMIUM_PRICE}/${PREMIUM_PERIOD}`;

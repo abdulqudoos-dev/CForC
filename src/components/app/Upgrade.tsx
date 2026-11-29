@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { Check, Crown, X } from "lucide-react";
 import { useStore } from "@/lib/store";
-import { FREE_CV_LIMIT, PREMIUM_PRICE } from "@/lib/supabase/config";
+import { FREE_CV_LIMIT, PREMIUM_LABEL, PREMIUM_PRICE } from "@/lib/supabase/config";
 import { buttonClass } from "@/components/ui";
 
 export const PREMIUM_FEATURES = [
@@ -12,7 +12,7 @@ export const PREMIUM_FEATURES = [
   "Unlimited cover letters & messages",
   "Every template, now and future",
   "Shareable CV links with view alerts",
-  "One payment — no subscription",
+  "Cancel anytime — keep your CVs"
 ];
 
 /** Opens automatically when a free account reaches its CV limit. */
@@ -47,7 +47,7 @@ export function UpgradeDialog() {
         <div className="p-6">
           <div className="flex items-baseline gap-2">
             <span className="font-display text-5xl">{PREMIUM_PRICE}</span>
-            <span className="text-sm text-muted">one time · Premium</span>
+            <span className="text-sm text-muted">per month · Premium</span>
           </div>
           <ul className="mt-4 space-y-2">
             {PREMIUM_FEATURES.map((f) => (
@@ -57,7 +57,7 @@ export function UpgradeDialog() {
             ))}
           </ul>
           <Link href="/app/upgrade" onClick={close} className={buttonClass("brand", "lg", "mt-6 w-full")}>
-            Upgrade for {PREMIUM_PRICE}
+            Upgrade for {PREMIUM_LABEL}
           </Link>
           <p className="mt-3 text-center text-xs text-muted">Or delete a CV you no longer need to free up a slot.</p>
         </div>

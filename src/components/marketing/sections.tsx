@@ -24,7 +24,7 @@ import { ScaledResume } from "../resume/ScaledResume";
 import { TEMPLATE_META } from "../resume/ResumeDocument";
 import { sampleResume } from "@/lib/sample";
 import { cn } from "@/lib/utils";
-import { FREE_CV_LIMIT, PREMIUM_PRICE } from "@/lib/supabase/config";
+import { FREE_CV_LIMIT, PREMIUM_LABEL, PREMIUM_PRICE } from "@/lib/supabase/config";
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -200,7 +200,7 @@ const COMPARE = [
   ["Invents metrics to sound impressive", "Flags missing numbers and asks you for the real ones"],
   ["Stuffs keywords, even hidden ones", "Shows an honest keyword match and blocks hidden text"],
   ["Same generic tone for everyone", "Writes in your voice, consistent across CV and letter"],
-  ["$1.95 trial that becomes $25/month", `${FREE_CV_LIMIT} CVs free, then ${PREMIUM_PRICE} once. No subscription`],
+  ["$1.95 trial that becomes $25/month", `${FREE_CV_LIMIT} CVs free, then ${PREMIUM_LABEL}. Cancel anytime, in one click`],
   ["Auto-applies with wrong details", "You review every application before it's sent"],
 ];
 
@@ -346,17 +346,17 @@ const PLANS = [
   {
     name: "Premium",
     price: PREMIUM_PRICE,
-    period: "one time",
-    blurb: "Pay once. Unlimited, for every job search.",
+    period: "per month",
+    blurb: "Unlimited, for as long as you're job hunting.",
     features: [
       "Unlimited CVs and tailored copies",
       "A tailored CV for every job you apply to",
       "Unlimited cover letters & messages",
       "Shareable CV links with view alerts",
       "All future templates & features",
-      "No subscription, ever",
+      "Cancel anytime — your CVs stay yours",
     ],
-    cta: `Get Premium — ${PREMIUM_PRICE}`,
+    cta: `Get Premium — ${PREMIUM_LABEL}`,
     href: "/app/upgrade",
     highlight: true,
   },
@@ -367,8 +367,8 @@ export function Pricing() {
     <section id="pricing" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-24 sm:px-6">
       <SectionTitle
         eyebrow="Honest pricing"
-        title={<>Free to start. <em>{PREMIUM_PRICE} once.</em> No subscription.</>}
-        sub={`Your first ${FREE_CV_LIMIT} CVs are free with every feature. Need more? Pay ${PREMIUM_PRICE} one time for unlimited — no trials that turn into monthly charges.`}
+        title={<>Free to start. <em>{PREMIUM_LABEL}</em> when you need more.</>}
+        sub={`Your first ${FREE_CV_LIMIT} CVs are free with every feature. Need more? Premium is ${PREMIUM_LABEL} for unlimited — no hidden trials, cancel anytime in one click.`}
       />
       <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
         {PLANS.map((p) => (
@@ -425,8 +425,8 @@ export const FAQS = [
     a: "CForC works with leading large language models from Anthropic (Claude) and OpenAI (GPT), using structured outputs so edits are applied precisely to your CV.",
   },
   {
-    q: "How much does it cost? Is it a subscription?",
-    a: `Your first ${FREE_CV_LIMIT} CVs are free, with every feature included. After that, Premium is a one-time payment of ${PREMIUM_PRICE} for unlimited CVs — no subscription, nothing to cancel.`,
+    q: "How much does it cost? Can I cancel?",
+    a: `Your first ${FREE_CV_LIMIT} CVs are free, with every feature included. After that, Premium is ${PREMIUM_LABEL} for unlimited CVs. Cancel anytime in one click — you keep access until the end of the month you paid for, and your CVs stay in your account.`,
   },
   {
     q: "Do you support UK CVs and Europass formats?",
