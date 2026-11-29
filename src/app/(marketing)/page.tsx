@@ -34,8 +34,7 @@ export default function Home() {
               description: SITE.tagline,
               offers: [
                 { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
-                { "@type": "Offer", name: "Job Hunt Pass", price: "7", priceCurrency: "USD" },
-                { "@type": "Offer", name: "Lifetime", price: "89", priceCurrency: "USD" },
+                { "@type": "Offer", name: "Premium (one-time)", price: "15", priceCurrency: "USD" },
               ],
             },
             {
@@ -81,7 +80,7 @@ export default function Home() {
                 <Zap className="size-4 text-amber-500" /> Ready in ~2 minutes
               </span>
               <span className="flex items-center gap-1.5">
-                <Lock className="size-4 text-brand" /> Cancel in one click
+                <Lock className="size-4 text-brand" /> 3 CVs free · No subscription
               </span>
             </div>
           </div>

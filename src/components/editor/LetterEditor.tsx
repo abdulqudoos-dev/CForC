@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCheck, Copy, Eye, LayoutTemplate, MessageSquare, PanelRightClose, PanelRightOpen, PencilLine, RefreshCw, Sparkles, Undo2 } from "lucide-react";
+import { ArrowLeft, Copy, Eye, LayoutTemplate, MessageSquare, PanelRightClose, PanelRightOpen, PencilLine, RefreshCw, Sparkles, Undo2 } from "lucide-react";
 import type { CoverLetter, LetterTemplateId } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/client/api";
@@ -14,6 +14,7 @@ import { exportLetterDocx, exportLetterTxt, exportPdf } from "@/lib/client/expor
 import { LogoMark } from "@/components/Logo";
 import { ProviderBadge } from "@/components/app/ProviderBadge";
 import { QuickInfo } from "@/components/app/QuickInfo";
+import { SyncBadge } from "@/components/app/Account";
 import { Button, Field, Input, ScoreRing, Segmented, Textarea } from "@/components/ui";
 import { ChatPanel } from "./ChatPanel";
 import { PreviewPane } from "./PreviewPane";
@@ -117,9 +118,7 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
           className="h-9 min-w-0 max-w-[280px] flex-1 rounded-lg bg-transparent px-2 text-[15px] font-semibold outline-none hover:bg-paper-2 focus:bg-paper-2"
           aria-label="Letter title"
         />
-        <span className="hidden items-center gap-1 text-xs text-muted md:flex">
-          <CheckCheck className="size-3.5 text-emerald-600" /> Saved
-        </span>
+        <SyncBadge className="hidden md:inline-flex" />
         <div className="ml-auto flex items-center gap-1.5">
           <ProviderBadge />
           <LetterPreviewButton

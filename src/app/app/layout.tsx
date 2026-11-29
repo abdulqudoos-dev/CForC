@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AppProviders } from "@/components/app/AppProviders";
 
 export const metadata: Metadata = {
   title: "Workspace",
@@ -6,5 +7,10 @@ export const metadata: Metadata = {
 };
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-paper">{children}</div>;
+  return (
+    <div className="min-h-screen bg-paper">
+      <AppProviders />
+      {children}
+    </div>
+  );
 }

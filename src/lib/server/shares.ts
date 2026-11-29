@@ -138,3 +138,42 @@ export function shareStore(): Store | null {
   if (process.env.NODE_ENV !== "production" || process.env.SHARE_STORE === "memory") return memoryStore;
   return null;
 }
+
+/* ------------------- Supabase public functions (publishable key) ------------------- */
+
+const PUB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const PUB_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+
+async function rpc(fn: string, args: Record<string, unknown>) {
+  if (!PUB_URL || !PUB_KEY) return null;
+  const res = await fetch(`${PUB_URL.replace(/\/$/, "")}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: PUB_KEY, Authorization: `Bearer ${PUB_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Supabase ${fn} ${res.status}`);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+/** A shared CV by id: Supabase first (signed-in users' links), then the optional server store. */
+export async function getSharedCv(id: string): Promise<unknown | null> {
+  const fromCloud = await rpc("get_shared_cv", { p_id: id }).catch(() => null);
+  if (fromCloud) return fromCloud;
+  const store = shareStore();
+  const row = store ? await store.get(id).catch(() => null) : null;
+  return row?.data ?? null;
+}
+
+export async function recordSharedView(id: string, referrer: string) {
+  if (PUB_URL && PUB_KEY) {
+    try {
+      await rpc("record_cv_view", { p_id: id, p_referrer: referrer || null });
+    } catch (e) {
+      console.error("[share view]", e);
+    }
+  }
+  const store = shareStore();
+  if (store && (await store.get(id).catch(() => null))) await store.recordView(id, referrer).catch(() => {});
+}

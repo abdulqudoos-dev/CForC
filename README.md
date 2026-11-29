@@ -4,6 +4,27 @@ An AI CV builder and cover letter generator that keeps users **specific and trut
 
 Built with **Next.js 16 (App Router, Cache Components)**, **Tailwind CSS v4**, **Zustand** (local-first, Supabase-ready), and **Claude or OpenAI** via structured outputs.
 
+## Supabase setup (accounts, cloud saving, plans)
+
+1. **Create the tables.** Supabase → SQL Editor → New query → paste all of [`supabase/schema.sql`](supabase/schema.sql) → Run. (Safe to run again.)
+2. **Set redirect URLs.** Supabase → Authentication → URL Configuration:
+   - Site URL: your production URL, e.g. `https://your-app.vercel.app`
+   - Redirect URLs: `https://your-app.vercel.app/auth/callback` and `http://localhost:3000/auth/callback`
+3. **Add env vars** (Vercel → Settings → Environment Variables, and `.env.local` locally):
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://czubkiowdxpzpoepbobu.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+   Redeploy after adding them (they're baked in at build time).
+
+What you get: email + password sign-up (with email confirmation), magic-link sign-in, password reset, `/app` protected by `src/proxy.ts`, and every CV, letter, job, LinkedIn draft, chat and profile synced to the account (`src/lib/sync.ts`, local-first: instant UI, works offline, newest edit wins). Row level security keeps each user's data private. Without the env vars the app still runs, local-only.
+
+### Plans
+- **Free:** 3 CVs (tailored copies count), every feature.
+- **Premium:** $15 one time, unlimited CVs.
+- The limit is enforced **in the database** (`enforce_cv_limit` trigger) and in the UI (upgrade dialog). Users can read but never change their plan.
+- **Taking payments:** create a Stripe Payment Link for $15 and set `NEXT_PUBLIC_CHECKOUT_URL` to it — the upgrade page links there with the user's email and id (`client_reference_id`). Then mark buyers Premium, either manually with the SQL at the bottom of `schema.sql`, or with a Stripe webhook using the service role key (next step).
+
 ## Quick start
 
 ```bash

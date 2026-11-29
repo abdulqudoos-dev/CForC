@@ -14,7 +14,7 @@ export function MobileNav() {
       </button>
       {open && (
         <div className="absolute inset-x-0 top-16 border-b border-line bg-paper px-4 pb-4 shadow-lg">
-          {[...NAV, { href: "/app", label: "My documents" }].map((n) => (
+          {[...NAV, { href: "/app", label: "Sign in / My documents" }].map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-3 text-[15px] hover:bg-paper-2">
               {n.label}
             </Link>

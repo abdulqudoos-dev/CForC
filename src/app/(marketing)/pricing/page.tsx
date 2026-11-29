@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Pricing, Faq, FinalCta } from "@/components/marketing/sections";
 
 export const metadata: Metadata = {
-  title: "Pricing — Free CV Builder, Weekly Pass or Lifetime",
-  description: "Build and download your CV free. Upgrade to a $7 weekly Job Hunt Pass or $89 lifetime for unlimited AI tailoring and cover letters. Cancel in one click.",
+  title: "Pricing — 3 CVs Free, Then $15 Once",
+  description: "Build your first 3 CVs free with every feature. Then unlock unlimited CVs, cover letters and tailoring with Premium for $15 one time — no subscription.",
   alternates: { canonical: "/pricing" },
 };
 

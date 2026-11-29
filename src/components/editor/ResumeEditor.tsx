@@ -5,7 +5,6 @@ import Link from "next/link";
 import { toast } from "sonner";
 import {
   ArrowLeft,
-  CheckCheck,
   Eye,
   LayoutTemplate,
   ListChecks,
@@ -26,6 +25,7 @@ import { ResumeDocument, pageFor } from "@/components/resume/ResumeDocument";
 import { LogoMark } from "@/components/Logo";
 import { ProviderBadge } from "@/components/app/ProviderBadge";
 import { QuickInfo } from "@/components/app/QuickInfo";
+import { SyncBadge } from "@/components/app/Account";
 import { ShareMenu } from "@/components/app/ShareMenu";
 import { ChatPanel } from "./ChatPanel";
 import { ContentPanel } from "./ContentPanel";
@@ -154,9 +154,7 @@ export function ResumeEditor({ resume }: { resume: Resume }) {
           className="h-9 min-w-0 max-w-[280px] flex-1 rounded-lg bg-transparent px-2 text-[15px] font-semibold outline-none hover:bg-paper-2 focus:bg-paper-2"
           aria-label="Document title"
         />
-        <span className="hidden items-center gap-1 text-xs text-muted md:flex">
-          <CheckCheck className="size-3.5 text-emerald-600" /> Saved
-        </span>
+        <SyncBadge className="hidden md:inline-flex" />
         <div className="ml-auto flex items-center gap-1.5">
           <ProviderBadge />
           <PreviewButton

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { shareStore } from "@/lib/server/shares";
+import { getSharedCv } from "@/lib/server/shares";
 import { PublicCv } from "@/components/resume/PublicCv";
 import { DynamicMarker } from "@/components/app/DynamicMarker";
 import type { Resume } from "@/lib/types";
@@ -13,10 +13,9 @@ export const metadata: Metadata = {
 
 async function SharedCv({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const store = shareStore();
-  const row = store ? await store.get(id).catch(() => null) : null;
-  if (!row) notFound();
-  const resume = { ...(row.data as Omit<Resume, "id">), id } as Resume;
+  const data = await getSharedCv(id);
+  if (!data) notFound();
+  const resume = { ...(data as Omit<Resume, "id">), id } as Resume;
   return <PublicCv resume={resume} shareId={id} />;
 }
 

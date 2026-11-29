@@ -1,6 +1,6 @@
 "use client";
 
-import { useStore } from "../store";
+import { PlanLimitError, useStore } from "../store";
 import { api } from "./api";
 import { contentOf } from "../sample";
 import { masterResume } from "../profile";
@@ -42,6 +42,9 @@ export async function tailorForJob(jobId: string) {
   const base = baseResume(job);
   if (!base) throw new Error("Add a CV first — it's what everything is built from.");
   if (job.description.trim().length < 40) throw new Error("Paste the job description first.");
+  const hasCopy = !!job.tailoredResumeId && S().resumes.some((r) => r.id === job.tailoredResumeId);
+  // A new tailored copy uses a CV slot; check before spending an AI call.
+  if (!hasCopy && !S().canCreateCv()) throw new PlanLimitError();
   const { data } = await api.tailor({ resume: contentOf(base), jobDescription: job.description, company: job.company, role: job.role });
   const st = S();
   const targetJob = { company: job.company, role: job.role, description: job.description };

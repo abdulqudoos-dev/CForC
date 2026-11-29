@@ -15,7 +15,7 @@ export function useShareStats(resumeId: string | null | undefined, poll = true) 
   const share = useStore((s) => (resumeId ? s.shares[resumeId] : undefined));
   const setShare = useStore((s) => s.setShare);
   useEffect(() => {
-    if (!poll || !resumeId || !share || share.mode !== "tracked") return;
+    if (!poll || !resumeId || !share || share.mode === "link") return;
     let alive = true;
     const run = async () => {
       const st = await fetchStats(share).catch(() => null);
@@ -51,7 +51,7 @@ export function ShareCard({ resume, compact = false, poll = true }: { resume: Re
     try {
       const s = await createShare(resume);
       setShare(resume.id, s);
-      toast.success("Public link ready", { description: s.mode === "tracked" ? "You'll see when someone opens it." : "View tracking needs a database — see README." });
+      toast.success("Public link ready", { description: s.mode !== "link" ? "You'll see when someone opens it." : "Sign in to get view tracking." });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't create link");
     } finally {
@@ -87,14 +87,14 @@ export function ShareCard({ resume, compact = false, poll = true }: { resume: Re
           <div className="text-[11px] text-muted">
             {!share
               ? "A web version of your CV with view alerts."
-              : share.mode === "tracked"
+              : share.mode !== "link"
                 ? share.views
                   ? `Opened ${share.views} time${share.views === 1 ? "" : "s"}${share.lastViewedAt ? ` · last ${timeAgo(share.lastViewedAt)}` : ""}`
                   : "Not opened yet — you'll be notified"
                 : "Link only (view tracking off)"}
           </div>
         </div>
-        {share?.mode === "tracked" && share.views > 0 && (
+        {share && share.mode !== "link" && share.views > 0 && (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
             <Eye className="size-3" /> {share.views}
           </span>

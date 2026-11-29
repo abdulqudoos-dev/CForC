@@ -50,6 +50,7 @@ export function TailorPanel({
   }
 
   async function tailor(asCopy: boolean) {
+    if (asCopy && !useStore.getState().canCreateCv()) return;
     saveTarget();
     setBusy("tailor");
     try {

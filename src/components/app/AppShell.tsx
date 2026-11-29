@@ -9,6 +9,7 @@ import { buttonClass } from "../ui";
 import { useHydrated } from "@/lib/store";
 import { ProviderBadge } from "./ProviderBadge";
 import { QuickInfo } from "./QuickInfo";
+import { AccountMenu, PlanMeter, SyncBadge } from "./Account";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -60,8 +61,13 @@ export function AppFrame({ children, title, actions }: { children: React.ReactNo
           >
             <Puzzle className="size-4" /> Chrome extension
           </Link>
-          <div className="px-3 pt-2">
-            <ProviderBadge className="!inline-flex" />
+          <div className="space-y-2 px-1 pt-2">
+            <PlanMeter />
+            <div className="flex items-center justify-between px-2">
+              <ProviderBadge className="!inline-flex" />
+              <SyncBadge />
+            </div>
+            <AccountMenu />
           </div>
         </div>
       </aside>
@@ -73,6 +79,7 @@ export function AppFrame({ children, title, actions }: { children: React.ReactNo
           </div>
           {title && <h1 className="hidden text-[15px] font-semibold lg:block">{title}</h1>}
           <div className="ml-auto flex items-center gap-2">
+            <SyncBadge className="lg:hidden" />
             {actions}
             <QuickInfo />
             <Link href="/app/jobs/new" className={buttonClass("brand", "sm", "lg:hidden")}>

@@ -25,7 +25,7 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/app" className={buttonClass("ghost", "sm", "hidden sm:inline-flex")}>
-            My documents
+            Sign in
           </Link>
           <Link href="/app/new" className={buttonClass("primary", "sm")}>
             Build my CV

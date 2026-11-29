@@ -218,7 +218,8 @@ export interface LinkedInDraft {
 export interface ShareInfo {
   id: string;
   token: string;
-  mode: "tracked" | "link";
+  /** cloud = Supabase (signed in), tracked = server store, link = self-contained URL */
+  mode: "cloud" | "tracked" | "link";
   url: string;
   createdAt: number;
   syncedAt: number;

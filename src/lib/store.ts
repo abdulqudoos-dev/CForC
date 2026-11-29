@@ -18,6 +18,17 @@ import type {
 import { newCoverLetter, newResume, normalizeContent } from "./sample";
 import { emptyProfile, fillBasicsFromProfile, fillProfileFromResume } from "./profile";
 import { uid } from "./utils";
+import { FREE_CV_LIMIT } from "./supabase/config";
+
+export type Plan = "free" | "premium";
+export type SyncStatus = "local" | "syncing" | "saved" | "saving" | "offline" | "error";
+
+export class PlanLimitError extends Error {
+  constructor() {
+    super(`The free plan includes ${FREE_CV_LIMIT} CVs. Upgrade to Premium for unlimited CVs.`);
+    this.name = "PlanLimitError";
+  }
+}
 
 /**
  * Local-first store. Everything persists to localStorage for now; when
@@ -32,6 +43,20 @@ interface State {
   profile: Profile;
   linkedin: Record<string, LinkedInDraft>;
   shares: Record<string, ShareInfo>;
+  /** Supabase user the local data belongs to (null = guest / local-only). */
+  ownerId: string | null;
+  plan: Plan;
+  /** Not persisted. */
+  sync: SyncStatus;
+  upgradeOpen: boolean;
+  /** CV ids the database refused (free limit), kept on this device only. */
+  blockedCvIds: string[];
+  /** When this device last finished a sync (used to tell "deleted elsewhere" from "created offline"). */
+  lastSyncAt: number;
+
+  /** True if another CV can be created; otherwise opens the upgrade dialog. */
+  canCreateCv: () => boolean;
+  setUpgradeOpen: (open: boolean) => void;
 
   createResume: (content: ResumeContent, title?: string, design?: Partial<ResumeDesign>) => string;
   updateResume: (id: string, patch: Partial<Resume>) => void;
@@ -96,7 +121,23 @@ export const useStore = create<State>()(
       linkedin: {},
       shares: {},
 
+      ownerId: null,
+      plan: "free",
+      sync: "local",
+      upgradeOpen: false,
+      blockedCvIds: [],
+      lastSyncAt: 0,
+
+      canCreateCv: () => {
+        const { ownerId, plan, resumes } = get();
+        if (!ownerId || plan === "premium" || resumes.length < FREE_CV_LIMIT) return true;
+        set({ upgradeOpen: true });
+        return false;
+      },
+      setUpgradeOpen: (upgradeOpen) => set({ upgradeOpen }),
+
       createResume: (content, title, design) => {
+        if (!get().canCreateCv()) throw new PlanLimitError();
         const { profile, resumes } = get();
         const filled = fillBasicsFromProfile(normalizeContent(content), profile);
         const r = newResume(filled, title, design);
@@ -127,6 +168,7 @@ export const useStore = create<State>()(
           ),
         })),
       duplicateResume: (id) => {
+        if (!get().canCreateCv()) throw new PlanLimitError();
         const src = get().resumes.find((r) => r.id === id);
         if (!src) return null;
         const now = Date.now();
@@ -208,6 +250,18 @@ export const useStore = create<State>()(
       version: 3,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
+      // Always complete the profile when loading saved data (defensive against partial saves).
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<State>;
+        return { ...current, ...p, profile: { ...emptyProfile(), ...(p.profile ?? {}) } };
+      },
+      // Runtime-only fields are not saved to the device.
+      partialize: (s) => {
+        const { sync: _sync, upgradeOpen: _u, ...rest } = s;
+        void _sync;
+        void _u;
+        return rest;
+      },
       // v1 → v2: profile, LinkedIn drafts, shares and richer jobs.
       migrate: (persisted, version) => {
         const s = (persisted ?? {}) as Record<string, unknown>;

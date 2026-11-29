@@ -73,7 +73,13 @@ function NewInner() {
 
   const finish = useCallback(
     (content: Parameters<typeof createResume>[0], title?: string, region?: RegionId) => {
-      const id = createResume(content, title, { ...(template ? { template } : {}), ...(region ? { region } : {}) });
+      let id: string;
+      try {
+        id = createResume(content, title, { ...(template ? { template } : {}), ...(region ? { region } : {}) });
+      } catch {
+        startBusy(false);
+        return; // free limit reached — the upgrade dialog is already open
+      }
       if (returnJob) {
         useStore.getState().updateJob(returnJob, { resumeId: id });
         toast.success("CV ready — back to your application");
@@ -83,7 +89,7 @@ function NewInner() {
       toast.success("Your CV is ready", { description: "Chat with the AI on the right to change anything." });
       router.push(`/app/resume/${id}`);
     },
-    [createResume, router, template, returnJob],
+    [createResume, router, template, returnJob, startBusy],
   );
 
   if (doc === "letter") return <LetterStart resumes={resumes} onCreate={(p) => router.push(`/app/letter/${createLetter(p)}?generate=1`)} />;
@@ -119,7 +125,11 @@ function NewInner() {
               {MODES.map((m) => (
                 <button
                   key={m.id}
-                  onClick={() => (m.id === "scratch" ? finish(emptyContent(), "Untitled CV") : setMode(m.id))}
+                  onClick={() => {
+                    if (!useStore.getState().canCreateCv()) return;
+                    if (m.id === "scratch") finish(emptyContent(), "Untitled CV");
+                    else setMode(m.id);
+                  }}
                   className="group flex items-start gap-4 rounded-3xl border border-line bg-white p-6 text-left transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-xl"
                 >
                   <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-paper-2 text-ink transition group-hover:bg-brand group-hover:text-white">
@@ -159,6 +169,7 @@ function UploadStep({ onBusy, onDone }: StepProps) {
   const [drag, setDrag] = useState(false);
 
   async function handle(file: File) {
+    if (!useStore.getState().canCreateCv()) return;
     onBusy(true);
     try {
       const { text, source, pdfBase64 } = await extractText(file);
@@ -220,6 +231,7 @@ function PasteStep({ onBusy, onDone }: StepProps) {
   const [text, setText] = useState("");
   const [source, setSource] = useState<"text" | "linkedin">("text");
   async function go() {
+    if (!useStore.getState().canCreateCv()) return;
     onBusy(true);
     try {
       const { data } = await api.parse({ text, source });
@@ -265,6 +277,7 @@ function AiStep({ onBusy, onDone }: StepProps) {
   const [region, setRegion] = useState<RegionId>("us");
   const [prompt, setPrompt] = useState("");
   async function go() {
+    if (!useStore.getState().canCreateCv()) return;
     onBusy(true);
     try {
       const { data } = await api.generate({ prompt, role, level, region });

@@ -24,6 +24,7 @@ import { ScaledResume } from "../resume/ScaledResume";
 import { TEMPLATE_META } from "../resume/ResumeDocument";
 import { sampleResume } from "@/lib/sample";
 import { cn } from "@/lib/utils";
+import { FREE_CV_LIMIT, PREMIUM_PRICE } from "@/lib/supabase/config";
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -199,7 +200,7 @@ const COMPARE = [
   ["Invents metrics to sound impressive", "Flags missing numbers and asks you for the real ones"],
   ["Stuffs keywords, even hidden ones", "Shows an honest keyword match and blocks hidden text"],
   ["Same generic tone for everyone", "Writes in your voice, consistent across CV and letter"],
-  ["$1.95 trial that becomes $25/month", "Free to build. Weekly pass. Cancel in one click"],
+  ["$1.95 trial that becomes $25/month", `${FREE_CV_LIMIT} CVs free, then ${PREMIUM_PRICE} once. No subscription`],
   ["Auto-applies with wrong details", "You review every application before it's sent"],
 ];
 
@@ -329,50 +330,57 @@ const PLANS = [
   {
     name: "Free",
     price: "$0",
-    period: "forever",
-    blurb: "Build and download a great CV.",
-    features: ["Unlimited CVs & templates", "Upload & AI import", "PDF, Word & TXT export", "ATS & sounds-human checks", "10 AI chat edits / day"],
+    period: "to start",
+    blurb: `Everything, for your first ${FREE_CV_LIMIT} CVs.`,
+    features: [
+      `${FREE_CV_LIMIT} CVs (including tailored copies)`,
+      "AI import, AI chat editor & tailoring",
+      "Cover letters, outreach messages & LinkedIn writer",
+      "All 15 CV & 12 cover letter templates",
+      "PDF, Word & TXT export · cloud sync",
+    ],
     cta: "Start free",
-    href: "/app/new",
+    href: "/login?mode=signup",
     highlight: false,
   },
   {
-    name: "Job Hunt Pass",
-    price: "$7",
-    period: "per week",
-    blurb: "For the weeks you're actively applying.",
-    features: ["Unlimited AI chat edits", "Tailor to every job description", "Unlimited cover letters & messages", "LinkedIn profile writer", "Shareable CV with view alerts", "Cancel in one click"],
-    cta: "Get the pass",
-    href: "/app/new",
-    highlight: true,
-  },
-  {
-    name: "Lifetime",
-    price: "$89",
+    name: "Premium",
+    price: PREMIUM_PRICE,
     period: "one time",
-    blurb: "Pay once. Use it for every job search.",
-    features: ["Everything in Job Hunt Pass", "All future templates", "Interview prep (coming soon)", "Priority AI models", "No subscription, ever"],
-    cta: "Buy lifetime",
-    href: "/app/new",
-    highlight: false,
+    blurb: "Pay once. Unlimited, for every job search.",
+    features: [
+      "Unlimited CVs and tailored copies",
+      "A tailored CV for every job you apply to",
+      "Unlimited cover letters & messages",
+      "Shareable CV links with view alerts",
+      "All future templates & features",
+      "No subscription, ever",
+    ],
+    cta: `Get Premium — ${PREMIUM_PRICE}`,
+    href: "/app/upgrade",
+    highlight: true,
   },
 ];
 
 export function Pricing() {
   return (
     <section id="pricing" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-24 sm:px-6">
-      <SectionTitle eyebrow="Honest pricing" title={<>No sneaky trials. <em>Cancel in one click.</em></>} sub="You see the price before you start. You can leave whenever you want. That's the whole policy." />
-      <div className="grid gap-5 lg:grid-cols-3">
+      <SectionTitle
+        eyebrow="Honest pricing"
+        title={<>Free to start. <em>{PREMIUM_PRICE} once.</em> No subscription.</>}
+        sub={`Your first ${FREE_CV_LIMIT} CVs are free with every feature. Need more? Pay ${PREMIUM_PRICE} one time for unlimited — no trials that turn into monthly charges.`}
+      />
+      <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
         {PLANS.map((p) => (
           <div
             key={p.name}
             className={cn(
               "relative flex flex-col rounded-3xl border p-8",
-              p.highlight ? "border-ink bg-ink text-white shadow-2xl lg:-translate-y-3" : "border-line bg-white",
+              p.highlight ? "border-ink bg-ink text-white shadow-2xl md:-translate-y-3" : "border-line bg-white",
             )}
           >
             {p.highlight && (
-              <span className="absolute -top-3 left-8 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-ink">Most popular</span>
+              <span className="absolute -top-3 left-8 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-ink">Best value</span>
             )}
             <div className="text-sm font-medium opacity-70">{p.name}</div>
             <div className="mt-3 flex items-baseline gap-2">
@@ -417,8 +425,8 @@ export const FAQS = [
     a: "CForC works with leading large language models from Anthropic (Claude) and OpenAI (GPT), using structured outputs so edits are applied precisely to your CV.",
   },
   {
-    q: "How do I cancel?",
-    a: "One click in your account settings. No calls, no emails, no ‘retention offers’ maze. Weekly passes simply stop at the end of the week.",
+    q: "How much does it cost? Is it a subscription?",
+    a: `Your first ${FREE_CV_LIMIT} CVs are free, with every feature included. After that, Premium is a one-time payment of ${PREMIUM_PRICE} for unlimited CVs — no subscription, nothing to cancel.`,
   },
   {
     q: "Do you support UK CVs and Europass formats?",

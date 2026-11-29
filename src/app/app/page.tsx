@@ -59,7 +59,13 @@ function HomeInner() {
             <Link href="/app/new?mode=ai" className={buttonClass("outline", "md")}>
               <Sparkles className="text-brand" /> Create with AI
             </Link>
-            <button onClick={() => router.push(`/app/resume/${createResume(sampleContent(), "Sample CV")}`)} className={buttonClass("ghost", "md")}>
+            <button onClick={() => {
+              try {
+                router.push(`/app/resume/${createResume(sampleContent(), "Sample CV")}`);
+              } catch {
+                /* free limit — upgrade dialog shown */
+              }
+            }} className={buttonClass("ghost", "md")}>
               Try a sample
             </button>
           </div>

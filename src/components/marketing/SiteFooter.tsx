@@ -40,7 +40,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted">
-            The AI CV and cover letter studio that keeps you specific — and truthful. Cancel any plan in one click.
+            The AI CV and cover letter studio that keeps you specific — and truthful. 3 CVs free, then $15 once. No subscription.
           </p>
         </div>
         {COLS.map((c) => (

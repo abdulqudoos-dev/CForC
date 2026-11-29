@@ -60,7 +60,13 @@ function DashboardInner() {
             </Link>
           ))}
           <button
-            onClick={() => router.push(`/app/resume/${createResume(sampleContent(), "Sample CV")}`)}
+            onClick={() => {
+              try {
+                router.push(`/app/resume/${createResume(sampleContent(), "Sample CV")}`);
+              } catch {
+                /* free limit — upgrade dialog shown */
+              }
+            }}
             className="rounded-3xl border border-dashed border-line bg-paper-2/50 p-6 text-left transition hover:bg-white"
           >
             <FileText className="size-6 text-muted" />
@@ -137,9 +143,13 @@ function DashboardInner() {
                         <button
                           className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm hover:bg-paper-2"
                           onClick={() => {
-                            const id = duplicateResume(r.id);
                             setMenu(null);
-                            if (id) router.push(`/app/resume/${id}`);
+                            try {
+                              const id = duplicateResume(r.id);
+                              if (id) router.push(`/app/resume/${id}`);
+                            } catch {
+                              /* free limit — upgrade dialog shown */
+                            }
                           }}
                         >
                           <Copy className="size-4" /> Duplicate
