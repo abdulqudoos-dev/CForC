@@ -41,7 +41,7 @@ const sections: LegalSection[] = [
             servers and AI provider to structure it. We keep the resulting CV, not the original file.
           </li>
           <li>
-            <strong>Payments:</strong> handled by our payment provider. We receive your plan, billing status and limited details such as the last four digits of
+            <strong>Payments:</strong> handled by Creem, our merchant of record, which collects your payment and billing details directly. We receive your plan, billing status and limited details such as the last four digits of
             your card and country — never your full card number.
           </li>
           <li>
@@ -106,7 +106,7 @@ const sections: LegalSection[] = [
             <strong>Anthropic and/or OpenAI</strong> — AI text generation.
           </li>
           <li>
-            <strong>Our payment provider</strong> (for example Stripe) — payments and billing.
+            <strong>Creem</strong> — payments, subscriptions, tax and invoices (as merchant of record; Creem is an independent controller of the payment data it collects).
           </li>
           <li>
             <strong>Google</strong> — only if you choose to sign in with Google.

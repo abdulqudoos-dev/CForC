@@ -1,20 +1,25 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { Check, Crown, RefreshCw } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Check, Crown, Loader2, Lock, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import { AppPage } from "@/components/app/AppShell";
 import { PREMIUM_FEATURES } from "@/components/app/Upgrade";
 import { BillingToggle } from "@/components/app/Billing";
-import { Button, buttonClass } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { refreshPlan } from "@/lib/sync";
-import { FREE_CV_LIMIT, PLANS, type BillingInterval } from "@/lib/supabase/config";
+import { supabase } from "@/lib/supabase/client";
+import { FREE_CV_LIMIT, PLANS, supabaseEnabled, type BillingInterval } from "@/lib/supabase/config";
 
-/** Set NEXT_PUBLIC_BILLING_PORTAL_URL to the Stripe customer portal link so members can cancel. */
-const PORTAL_URL = process.env.NEXT_PUBLIC_BILLING_PORTAL_URL ?? "";
+async function post(path: string, body?: unknown) {
+  const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
+  const json = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, url: json.url as string | undefined, error: json.error as string | undefined };
+}
 
 export default function UpgradePage() {
   return (
@@ -28,37 +33,57 @@ export default function UpgradePage() {
 
 function Inner() {
   const params = useSearchParams();
+  const router = useRouter();
   const plan = useStore((s) => s.plan);
-  const premiumUntil = useStore((s) => s.premiumUntil);
   const count = useStore((s) => s.resumes.length);
   const { user } = useAuth();
   const [interval, setInterval] = useState<BillingInterval>(params.get("plan") === "month" ? "month" : "year");
   const [checking, setChecking] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [unavailable, setUnavailable] = useState(!supabaseEnabled);
+  const [activating, setActivating] = useState(params.get("success") === "1");
   const p = PLANS[interval];
-  const checkout = p.checkoutUrl
-    ? `${p.checkoutUrl}${p.checkoutUrl.includes("?") ? "&" : "?"}prefilled_email=${encodeURIComponent(user?.email ?? "")}&client_reference_id=${user?.id ?? ""}`
-    : "";
 
-  if (plan === "premium")
+  // Back from Creem checkout: the webhook usually lands within seconds — wait for it.
+  useEffect(() => {
+    if (!activating || plan === "premium") return;
+    let tries = 0;
+    const t = window.setInterval(async () => {
+      tries++;
+      const now = await refreshPlan();
+      if (now === "premium") {
+        window.clearInterval(t);
+        toast.success("Welcome to Premium!");
+        router.replace("/app/upgrade");
+      } else if (tries >= 30) {
+        window.clearInterval(t);
+        setActivating(false);
+      }
+    }, 2000);
+    return () => window.clearInterval(t);
+  }, [activating, plan, router]);
+
+  async function upgrade() {
+    setPaying(true);
+    const r = await post("/api/creem/checkout", { plan: interval });
+    if (r.ok && r.url) {
+      window.location.href = r.url;
+      return;
+    }
+    setPaying(false);
+    if (r.status === 503) setUnavailable(true);
+    else if (r.status === 401) router.push(`/login?next=${encodeURIComponent(`/app/upgrade?plan=${interval}`)}`);
+    else toast.error(r.error || "Couldn't start checkout. Please try again.");
+  }
+
+  if (plan === "premium") return <PremiumView />;
+
+  if (activating)
     return (
-      <main className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-lime">
-          <Crown className="size-6" />
-        </span>
-        <h1 className="mt-5 font-display text-5xl">You&apos;re on Premium</h1>
-        <p className="mt-2 text-muted">Unlimited CVs, letters and everything else. Thank you for supporting CForC.</p>
-        {premiumUntil && (
-          <p className="mt-4 text-sm text-muted">
-            Current period ends {new Date(premiumUntil).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })}. It renews automatically unless you cancel.
-          </p>
-        )}
-        {PORTAL_URL ? (
-          <a href={PORTAL_URL} className={buttonClass("outline", "md", "mt-6")}>
-            Manage or cancel subscription
-          </a>
-        ) : (
-          <p className="mt-6 text-xs text-muted">Need to cancel? Reply to your receipt email and we&apos;ll cancel it the same day.</p>
-        )}
+      <main className="mx-auto max-w-xl px-4 py-20 text-center sm:px-6">
+        <Loader2 className="mx-auto size-8 animate-spin text-brand" />
+        <h1 className="mt-5 font-display text-4xl">Activating Premium…</h1>
+        <p className="mt-2 text-muted">Payment received — we&apos;re confirming it with our payment provider. This usually takes a few seconds.</p>
       </main>
     );
 
@@ -102,13 +127,16 @@ function Inner() {
               </li>
             ))}
           </ul>
-          {checkout ? (
-            <a href={checkout} className={buttonClass("secondary", "lg", "mt-6 w-full")}>
-              Upgrade to Premium — {p.label}
-            </a>
-          ) : (
+          {unavailable ? (
             <div className="mt-6 rounded-xl bg-white/10 p-3 text-center text-sm text-white/80">Online checkout is being set up. It&apos;ll be available here very soon.</div>
+          ) : (
+            <Button variant="secondary" size="lg" className="mt-6 w-full" loading={paying} disabled={!user} onClick={upgrade}>
+              Upgrade to Premium — {p.label}
+            </Button>
           )}
+          <p className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-white/50">
+            <Lock className="size-3" /> Secure checkout by Creem, our payment partner
+          </p>
           <Button
             variant="ghost"
             size="sm"
@@ -116,8 +144,9 @@ function Inner() {
             loading={checking}
             onClick={async () => {
               setChecking(true);
-              await refreshPlan();
+              const now = await refreshPlan();
               setChecking(false);
+              if (now !== "premium") toast("Still on the free plan. If you just paid, give it a minute and try again.");
             }}
           >
             <RefreshCw /> Already paid? Refresh my plan
@@ -135,6 +164,58 @@ function Inner() {
           </p>
         </div>
       </div>
+    </main>
+  );
+}
+
+function PremiumView() {
+  const premiumUntil = useStore((s) => s.premiumUntil);
+  const [info, setInfo] = useState<{ cancel: boolean; interval: string | null; managed: boolean } | null>(null);
+  const [opening, setOpening] = useState(false);
+
+  useEffect(() => {
+    supabase()
+      ?.from("user_plans")
+      .select("cancel_at_period_end,billing_interval,provider_customer_id")
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setInfo({ cancel: Boolean(data.cancel_at_period_end), interval: data.billing_interval, managed: Boolean(data.provider_customer_id) });
+      });
+  }, []);
+
+  async function manage() {
+    setOpening(true);
+    const r = await post("/api/creem/portal");
+    if (r.ok && r.url) {
+      window.location.href = r.url;
+      return;
+    }
+    setOpening(false);
+    toast.error(r.error === "no_subscription" ? "No online subscription found for this account — email us and we'll help." : r.error || "Couldn't open billing.");
+  }
+
+  const end = premiumUntil ? new Date(premiumUntil).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : null;
+  return (
+    <main className="mx-auto max-w-xl px-4 py-16 text-center sm:px-6">
+      <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-lime">
+        <Crown className="size-6" />
+      </span>
+      <h1 className="mt-5 font-display text-5xl">You&apos;re on Premium</h1>
+      <p className="mt-2 text-muted">Unlimited CVs, letters and everything else. Thank you for supporting CForC.</p>
+      {end && (
+        <p className="mt-4 text-sm text-muted">
+          {info?.cancel
+            ? `Your subscription is cancelled — Premium stays on until ${end}.`
+            : `${info?.interval === "year" ? "Yearly" : info?.interval === "month" ? "Monthly" : "Current"} plan · renews on ${end} unless you cancel.`}
+        </p>
+      )}
+      {info?.managed ? (
+        <Button variant="outline" className="mt-6" loading={opening} onClick={manage}>
+          Manage or cancel subscription
+        </Button>
+      ) : (
+        info && <p className="mt-6 text-xs text-muted">Need help with your plan? Email us and we&apos;ll sort it out the same day.</p>
+      )}
     </main>
   );
 }

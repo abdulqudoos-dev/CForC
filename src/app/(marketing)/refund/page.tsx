@@ -52,7 +52,7 @@ const sections: LegalSection[] = [
     title: "Cancelling",
     body: (
       <p>
-        You can cancel any time from your account (Upgrade → Manage subscription) or by emailing us. Your subscription won&apos;t renew, and you keep Premium until
+        You can cancel any time from your account (Upgrade → Manage or cancel subscription, which opens Creem&apos;s secure billing portal) or by emailing us. Your subscription won&apos;t renew, and you keep Premium until
         the end of the period you&apos;ve paid for. After that your account moves to the free plan: your CVs stay saved and editable, and the free limit applies to
         new CVs.
       </p>
@@ -64,7 +64,8 @@ const sections: LegalSection[] = [
     body: (
       <p>
         Email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> from the address on your account (or include it), with &quot;Refund&quot; in the subject. We&apos;ll
-        confirm within 2 business days. Refunds go back to your original payment method; depending on your bank, it can take 5–10 business days to appear. If a
+        confirm within 2 business days. Payments are processed by Creem, our merchant of record, so approved refunds are issued through Creem back to your
+        original payment method; depending on your bank, it can take 5–10 business days to appear. If a
         refund is approved, Premium ends when the refund is issued.
       </p>
     ),

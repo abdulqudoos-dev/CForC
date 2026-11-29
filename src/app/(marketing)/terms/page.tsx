@@ -55,14 +55,16 @@ const sections: LegalSection[] = [
           <strong>Free plan.</strong> You can create up to {FREE_CV_LIMIT} CVs (tailored copies count) with access to the Service&apos;s features at no charge.
         </p>
         <p>
-          <strong>Premium.</strong> Premium removes the CV limit and is sold as a subscription at {PLANS.month.label} or {PLANS.year.label}, plus any taxes that
-          apply. Prices are shown before you pay.
+          <strong>Premium.</strong> Premium removes the CV limit and is sold as a subscription at {PLANS.month.label} or {PLANS.year.label}. Prices include any
+          sales tax or VAT that applies and are shown before you pay.
         </p>
         <ul>
           <li>Subscriptions renew automatically at the end of each billing period (monthly or yearly) until you cancel.</li>
           <li>You can cancel at any time. Cancellation takes effect at the end of the current billing period, and you keep Premium until then.</li>
           <li>When Premium ends, your existing CVs stay in your account and remain editable; the free plan&apos;s limit applies to new CVs.</li>
-          <li>Payments are handled by our payment provider. We don&apos;t see or store your full card details.</li>
+          <li>
+            Our online orders are processed by <strong>Creem</strong> (creem.io), our reseller and merchant of record. Creem handles payment, sales tax/VAT and invoices, and its own buyer terms also apply to the purchase. We don&apos;t see or store your full card details.
+          </li>
           <li>If we change prices, we&apos;ll tell you in advance and the new price will apply from your next renewal. You can cancel before then.</li>
         </ul>
         <p>

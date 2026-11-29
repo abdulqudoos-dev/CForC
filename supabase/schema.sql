@@ -8,7 +8,7 @@
 -- Plans: free = 3 CVs, premium ($15/month or $144/year) = unlimited while premium_until is in the future
 -- (null = no end date, e.g. a manual grant).
 -- Users can READ their plan but never change it (no write policies);
--- upgrades happen from the dashboard / a payment webhook (service role).
+-- upgrades happen from the dashboard or the Creem payment webhook (service role).
 -- ---------------------------------------------------------------------
 create table if not exists public.user_plans (
   user_id       uuid primary key references auth.users(id) on delete cascade,
@@ -19,6 +19,24 @@ create table if not exists public.user_plans (
 );
 alter table public.user_plans add column if not exists premium_until timestamptz;
 alter table public.user_plans add column if not exists billing_interval text check (billing_interval in ('month', 'year'));
+-- Subscription details mirrored from the payment provider (Creem) by the webhook.
+alter table public.user_plans add column if not exists billing_provider         text;
+alter table public.user_plans add column if not exists provider_customer_id     text;
+alter table public.user_plans add column if not exists provider_subscription_id text;
+alter table public.user_plans add column if not exists subscription_status      text;
+alter table public.user_plans add column if not exists cancel_at_period_end     boolean not null default false;
+alter table public.user_plans add column if not exists billing_event_at         timestamptz;
+create index if not exists user_plans_provider_customer_idx on public.user_plans (provider_customer_id);
+
+-- Every payment webhook we've processed (makes retries harmless). Service role only.
+create table if not exists public.billing_events (
+  id          text primary key,
+  provider    text not null,
+  type        text not null,
+  user_id     uuid references auth.users(id) on delete set null,
+  payload     jsonb not null,
+  received_at timestamptz not null default now()
+);
 
 -- Profile: links, application answers and AI context (one JSON document per user).
 create table if not exists public.profiles (
@@ -104,6 +122,7 @@ alter table public.linkedin_drafts enable row level security;
 alter table public.chats           enable row level security;
 alter table public.shared_cvs      enable row level security;
 alter table public.shared_cv_views enable row level security;
+alter table public.billing_events  enable row level security; -- no policies: only the service role can read it
 
 drop policy if exists "read own plan" on public.user_plans;
 create policy "read own plan" on public.user_plans
@@ -203,6 +222,98 @@ revoke all on function public.enforce_cv_limit() from public, anon, authenticate
 revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
+-- Payment webhook → plan. Called only by the server (service role) after it has
+-- verified the provider's signature. Idempotent and ignores out-of-order events.
+--   p_access: 'grant'           — paid/active: Premium until p_period_end
+--             'schedule_cancel' — cancelled at period end: keep Premium until then
+--             'status'          — e.g. past due: record status, access runs out at premium_until
+--             'revoke'          — canceled/expired/refunded: back to free now
+--             'info'            — just record the event
+-- Returns: applied | duplicate | stale | no_user | recorded
+-- ---------------------------------------------------------------------
+create or replace function public.apply_billing_event(
+  p_event_id        text,
+  p_provider        text,
+  p_type            text,
+  p_access          text,
+  p_user_id         uuid,
+  p_customer_id     text,
+  p_subscription_id text,
+  p_status          text,
+  p_interval        text,
+  p_period_end      timestamptz,
+  p_event_at        timestamptz,
+  p_payload         jsonb
+) returns text language plpgsql security definer set search_path = public as $$
+declare
+  v_user uuid;
+  v_last timestamptz;
+begin
+  if p_access not in ('grant', 'schedule_cancel', 'status', 'revoke', 'info') then
+    raise exception 'unknown access %', p_access;
+  end if;
+
+  -- Who is it for? Our user id travels in checkout metadata; later events can be matched by customer.
+  select id into v_user from auth.users where id = p_user_id;
+  if v_user is null and p_customer_id is not null then
+    select user_id into v_user from public.user_plans
+     where provider_customer_id = p_customer_id and billing_provider = p_provider
+     order by updated_at desc limit 1;
+  end if;
+
+  insert into public.billing_events (id, provider, type, user_id, payload)
+  values (p_event_id, p_provider, p_type, v_user, coalesce(p_payload, '{}'::jsonb))
+  on conflict (id) do nothing;
+  if not found then
+    return 'duplicate';
+  end if;
+
+  if v_user is null then
+    return 'no_user';
+  end if;
+  if p_access = 'info' then
+    return 'recorded';
+  end if;
+
+  insert into public.user_plans (user_id) values (v_user) on conflict (user_id) do nothing;
+  select billing_event_at into v_last from public.user_plans where user_id = v_user for update;
+  if v_last is not null and p_event_at is not null and p_event_at < v_last then
+    return 'stale';
+  end if;
+
+  update public.user_plans set
+    billing_provider         = p_provider,
+    provider_customer_id     = coalesce(p_customer_id, provider_customer_id),
+    provider_subscription_id = coalesce(p_subscription_id, provider_subscription_id),
+    subscription_status      = coalesce(p_status, subscription_status),
+    billing_interval         = coalesce(p_interval, billing_interval),
+    billing_event_at         = coalesce(p_event_at, now()),
+    updated_at               = now(),
+    plan = case
+      when p_access in ('grant', 'schedule_cancel') then 'premium'
+      when p_access = 'revoke' then 'free'
+      else plan end,
+    premium_since = case
+      when p_access = 'grant' and (plan <> 'premium' or premium_since is null or premium_until < now()) then now()
+      else premium_since end,
+    premium_until = case
+      when p_access = 'grant' then coalesce(p_period_end,
+        now() + case when coalesce(p_interval, billing_interval) = 'year' then interval '1 year' else interval '1 month' end)
+      when p_access = 'schedule_cancel' then coalesce(p_period_end, premium_until)
+      when p_access = 'revoke' then least(coalesce(premium_until, now()), now())
+      else premium_until end,
+    cancel_at_period_end = case
+      when p_access = 'schedule_cancel' then true
+      when p_access in ('grant', 'revoke') then false
+      else cancel_at_period_end end
+  where user_id = v_user;
+  return 'applied';
+end $$;
+
+revoke all on function public.apply_billing_event(text, text, text, text, uuid, text, text, text, text, timestamptz, timestamptz, jsonb) from public, anon, authenticated;
+grant execute on function public.apply_billing_event(text, text, text, text, uuid, text, text, text, text, timestamptz, timestamptz, jsonb) to service_role;
+
+-- ---------------------------------------------------------------------
 -- To give someone one month of Premium (until payments are connected), run:
 --   insert into public.user_plans (user_id, plan, premium_since, premium_until)
 --   select id, 'premium', now(), now() + interval '1 month' from auth.users where email = 'someone@example.com'
@@ -211,5 +322,5 @@ revoke all on function public.handle_new_user() from public, anon, authenticated
 --         premium_until = greatest(coalesce(user_plans.premium_until, now()), now()) + interval '1 month',
 --         updated_at = now();
 -- For a yearly plan use interval '1 year' and also set billing_interval = 'year'.
--- A payment webhook (Stripe invoice.paid) should do the same with premium_until = the period end.
+-- Paid subscriptions are handled automatically by /api/creem/webhook → apply_billing_event.
 -- ---------------------------------------------------------------------

@@ -286,10 +286,12 @@ export async function flush() {
   }
 }
 
-export async function refreshPlan() {
-  if (!sb) return;
+export async function refreshPlan(): Promise<Plan | null> {
+  if (!sb) return null;
   const { data } = await sb.from("user_plans").select("plan,premium_until").maybeSingle();
-  useStore.setState({ plan: effectivePlan(data), premiumUntil: (data?.premium_until as string | null) ?? null });
+  const plan = effectivePlan(data);
+  useStore.setState({ plan, premiumUntil: (data?.premium_until as string | null) ?? null });
+  return plan;
 }
 
 export function stopSync() {
