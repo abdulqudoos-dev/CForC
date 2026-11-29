@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, CheckCheck, Copy, Eye, MessageSquare, PanelRightClose, PanelRightOpen, PencilLine, RefreshCw, Sparkles, Undo2 } from "lucide-react";
-import type { CoverLetter } from "@/lib/types";
+import { ArrowLeft, CheckCheck, Copy, Eye, LayoutTemplate, MessageSquare, PanelRightClose, PanelRightOpen, PencilLine, RefreshCw, Sparkles, Undo2 } from "lucide-react";
+import type { CoverLetter, LetterTemplateId } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/client/api";
 import { contentOf, ACCENTS } from "@/lib/sample";
@@ -19,7 +19,8 @@ import { ChatPanel } from "./ChatPanel";
 import { PreviewPane } from "./PreviewPane";
 import { PrintPortal } from "./PrintPortal";
 import { ExportMenu } from "./ExportMenu";
-import { PAGE } from "@/components/resume/ResumeDocument";
+import { pageFor } from "@/components/resume/ResumeDocument";
+import { LetterPreviewButton, LetterTemplatePicker } from "@/components/resume/LetterPreview";
 import { LetterDocument } from "@/components/resume/LetterDocument";
 import { cn } from "@/lib/utils";
 
@@ -91,6 +92,7 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
       role: current.role,
       jobDescription: current.jobDescription,
     });
+    if (data.template) set({ template: data.template });
     if (data.updatedBody) {
       remember();
       set({ body: data.updatedBody });
@@ -99,6 +101,8 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
   }
 
   const name = resume?.basics.name || "Cover letter";
+  const page = pageFor(resume?.design.region ?? "uk");
+  const matching = (letter.template ?? "match") === "match";
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-paper">
@@ -118,6 +122,14 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
         </span>
         <div className="ml-auto flex items-center gap-1.5">
           <ProviderBadge />
+          <LetterPreviewButton
+            letter={letter}
+            resume={resume}
+            onApply={(template: LetterTemplateId) => set({ template })}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[13px] font-medium text-ink-2 transition hover:bg-paper-2"
+          >
+            <Eye className="size-4" /> <span className="hidden md:inline">Preview</span>
+          </LetterPreviewButton>
           <QuickInfo />
           <button onClick={undo} disabled={!past.length} className="hidden h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] text-ink-2 hover:bg-paper-2 disabled:opacity-30 sm:flex">
             <Undo2 className="size-4" /> Undo
@@ -202,12 +214,32 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
                 ]}
               />
             </div>
-            <div>
-              <div className="mb-1.5 text-xs font-medium text-muted">Accent</div>
-              <div className="flex flex-wrap gap-2">
-                {ACCENTS.map((c) => (
-                  <button key={c} onClick={() => set({ accent: c })} className={cn("size-7 rounded-full ring-offset-2", letter.accent === c && "ring-2 ring-ink")} style={{ background: c }} aria-label={c} />
-                ))}
+            <div className="rounded-2xl border border-line bg-white p-3">
+              <div className="mb-2.5 flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-[13px] font-semibold">
+                  <LayoutTemplate className="size-4 text-brand" /> Design
+                </span>
+                <LetterPreviewButton
+                  letter={letter}
+                  resume={resume}
+                  onApply={(template: LetterTemplateId) => set({ template })}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+                >
+                  <Eye className="size-3.5" /> Preview all
+                </LetterPreviewButton>
+              </div>
+              <LetterTemplatePicker letter={letter} resume={resume} onChange={(template) => set({ template })} />
+              <div className="mt-3 border-t border-line pt-3">
+                <div className="mb-1.5 text-xs font-medium text-muted">Colour</div>
+                {matching && resume ? (
+                  <p className="text-[11px] text-muted">Using your CV&apos;s colour and font so they look like a set. Pick another design to choose a colour.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {ACCENTS.map((c) => (
+                      <button key={c} onClick={() => set({ accent: c })} className={cn("size-7 rounded-full ring-offset-2", letter.accent === c && "ring-2 ring-ink")} style={{ background: c }} aria-label={c} />
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
             <Button variant="brand" size="lg" className="w-full" loading={busy} onClick={generate}>
@@ -234,7 +266,7 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
               <div className="shimmer h-full w-full" />
             </div>
           )}
-          <PreviewPane pageWidth={PAGE.a4.w} pageHeight={PAGE.a4.h}>
+          <PreviewPane pageWidth={page.w} pageHeight={page.h}>
             <LetterDocument letter={letter} resume={resume} editable onBody={(body) => set({ body })} />
           </PreviewPane>
         </section>
@@ -243,8 +275,8 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
           <ChatPanel
             docId={letter.id}
             title="AI letter editor"
-            intro="Ask me to change the tone, shorten it, open stronger, mention something specific about the company, or turn it into a short email."
-            starters={["Make the opening stronger", "Cut it to 150 words", "Make it warmer", "Turn it into a short email"]}
+            intro="Ask me to change the tone, shorten it, open stronger, mention something specific about the company, turn it into a short email, or switch its design."
+            starters={["Make the opening stronger", "Cut it to 150 words", "Make it warmer", "Switch to the Elegant design"]}
             onSend={chatSend}
             onUndo={undo}
             canUndo={past.length > 0}
@@ -268,7 +300,7 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
         ))}
       </nav>
 
-      <PrintPortal size="A4">
+      <PrintPortal size={resume?.design.region === "us" ? "letter" : "A4"}>
         <LetterDocument letter={letter} resume={resume} />
       </PrintPortal>
     </div>

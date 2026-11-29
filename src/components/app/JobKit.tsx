@@ -26,7 +26,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { CoverLetter, JobApplication, JobStatus, MessageKind, Resume } from "@/lib/types";
+import type { CoverLetter, JobApplication, JobStatus, LetterTemplateId, MessageKind, Resume } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/client/api";
 import { contentOf } from "@/lib/sample";
@@ -38,7 +38,8 @@ import { Badge, Button, buttonClass, Field, Input, ScoreRing, Segmented, Textare
 import { ScaledResume } from "@/components/resume/ScaledResume";
 import { PreviewButton } from "@/components/resume/PreviewModal";
 import { ResumeDocument } from "@/components/resume/ResumeDocument";
-import { LetterDocument } from "@/components/resume/LetterDocument";
+import { LETTER_TEMPLATE_META, LetterDocument } from "@/components/resume/LetterDocument";
+import { LetterPreviewButton } from "@/components/resume/LetterPreview";
 import { PrintPortal } from "@/components/editor/PrintPortal";
 import { LinkedinIcon } from "@/components/icons";
 import { CopyButton, CopyRow, copyText } from "./Copy";
@@ -302,6 +303,7 @@ function Kit({ job }: { job: JobApplication }) {
               onGenerate={(o) => runStep("letter", () => letterForJob(job.id, o), "Cover letter ready")}
               onPrint={() => setPrintDoc("letter")}
               name={appCv?.basics.name || profile.name}
+              resume={resumes.find((r) => r.id === letter?.resumeId) ?? appCv}
             />
           )}
           {tab === "messages" && (
@@ -360,7 +362,7 @@ function Kit({ job }: { job: JobApplication }) {
         </PrintPortal>
       )}
       {printDoc === "letter" && letter && (
-        <PrintPortal size="A4">
+        <PrintPortal size={appCv?.design.region === "us" ? "letter" : "A4"}>
           <LetterDocument letter={letter} resume={resumes.find((r) => r.id === letter.resumeId) ?? appCv} />
         </PrintPortal>
       )}
@@ -470,7 +472,9 @@ function LetterTab({
   onGenerate,
   onPrint,
   name,
+  resume,
 }: {
+  resume: Resume | null;
   letter: CoverLetter | null;
   running: boolean;
   canRun: boolean;
@@ -533,6 +537,30 @@ function LetterTab({
           rows={Math.min(26, Math.max(10, letter.body.split("\n").length + Math.ceil(letter.body.length / 95)))}
           className="border-0 bg-transparent p-0 text-[15px] leading-relaxed focus:ring-0"
         />
+      </div>
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white px-3 py-2">
+        <span className="text-xs font-medium text-muted">Design</span>
+        <select
+          value={letter.template ?? "match"}
+          onChange={(e) => updateLetter(letter.id, { template: e.target.value as LetterTemplateId })}
+          className="h-8 rounded-lg border border-line bg-white px-2 text-[13px]"
+          aria-label="Letter design"
+        >
+          {resume && <option value="match">Match my CV</option>}
+          {LETTER_TEMPLATE_META.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+        <LetterPreviewButton
+          letter={letter}
+          resume={resume}
+          onApply={(template) => updateLetter(letter.id, { template })}
+          className={buttonClass("ghost", "sm")}
+        >
+          <Eye /> Preview designs
+        </LetterPreviewButton>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <CopyButton text={letter.body} label="Letter copied">

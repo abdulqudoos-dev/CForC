@@ -101,6 +101,21 @@ export interface Resume extends ResumeContent {
   updatedAt: number;
 }
 
+export type LetterTemplateId =
+  | "match"
+  | "modern"
+  | "classic"
+  | "harvard"
+  | "plain"
+  | "minimal"
+  | "executive"
+  | "sidebar"
+  | "banner"
+  | "elegant"
+  | "corporate"
+  | "tech"
+  | "memo";
+
 export interface CoverLetter {
   id: string;
   title: string;
@@ -113,6 +128,8 @@ export interface CoverLetter {
   length: "short" | "standard";
   body: string;
   accent: string;
+  /** "match" = same design family, colour and font as the CV it's based on. */
+  template: LetterTemplateId;
   createdAt: number;
   updatedAt: number;
 }

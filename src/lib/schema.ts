@@ -101,6 +101,10 @@ export const ChatLetterResponseSchema = z.object({
   reply: z.string(),
   changes: z.array(z.string()),
   updatedBody: z.string().nullable().describe("FULL updated letter body if changed, otherwise null"),
+  template: z
+    .enum(["match", "modern", "classic", "harvard", "plain", "minimal", "executive", "sidebar", "banner", "elegant", "corporate", "tech", "memo"])
+    .nullable()
+    .describe("Set only if the user asked to change the letter's look; 'match' = same design as their CV"),
   followUps: z.array(z.string()),
 });
 

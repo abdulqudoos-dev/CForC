@@ -163,6 +163,7 @@ export function newCoverLetter(partial: Partial<CoverLetter> = {}): CoverLetter 
     length: "standard",
     body: "",
     accent: "#4f46e5",
+    template: "match",
     createdAt: now,
     updatedAt: now,
     ...partial,
@@ -193,5 +194,37 @@ export function contentOf(r: Resume): ResumeContent {
     projects: r.projects,
     certifications: r.certifications,
     languages: r.languages,
+  };
+}
+
+/** Deterministic preview letter (safe for server prerendering). */
+export function sampleLetter(partial: Partial<CoverLetter> = {}): CoverLetter {
+  return {
+    id: "sample-letter",
+    title: "Cover letter — Stripe",
+    resumeId: "sample",
+    company: "Stripe",
+    role: "Staff Frontend Engineer",
+    hiringManager: "Priya Patel",
+    jobDescription: "",
+    tone: "warm",
+    length: "standard",
+    accent: "#4f46e5",
+    template: "modern",
+    createdAt: 0,
+    updatedAt: Date.UTC(2026, 10, 28),
+    body: `Hi Priya,
+
+Last year I rebuilt Ledgerly's merchant onboarding and lifted completion from 58% to 81% across 40,000 sign-ups. Your post talks about making onboarding feel instant for new businesses — that's exactly the problem I like working on.
+
+I also led our move off a legacy Angular app, which cut median page load from 3.8s to 1.6s. The habits that made it work are the ones I'd bring to Stripe: measure first, ship in small steps, and keep the team close to the people using what we build.
+
+Before Ledgerly, I owned the dashboard builder at Northwind Analytics, used by 1,200 enterprise accounts, and reduced support tickets by 22% by fixing the parts customers actually struggled with.
+
+Could we find 20 minutes next week to talk about the role?
+
+Thanks,
+Amira Khan`,
+    ...partial,
   };
 }

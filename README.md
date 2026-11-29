@@ -56,6 +56,9 @@ See [`extension/README.md`](extension/README.md). Manifest V3, permissions `acti
 ### Templates & preview
 15 templates, each rated for ATS compatibility (Excellent / Great / Good) and grouped as **ATS-safe** (Plain ATS, Harvard, Classic, Compact), **Modern** (Aurora, Corporate, Nordic, Minimal, Timeline, Elegant, Tech) and **Creative** (Executive, Banner, Sidebar, Columns). **Preview** opens any CV full-size with a template strip: browse with ← →, see the ATS note and page count, download a PDF, or apply the template (undoable). Available in the editor, the Design tab, CVs & letters, the job page and the public `/templates` gallery.
 
+### Cover letter templates
+12 letter designs — Simple (Plain, Harvard, Classic, Memo), Modern (Modern, Minimal, Corporate, Elegant, Tech) and Creative (Executive, Banner, Sidebar). The default, **Match my CV**, picks the letter design that pairs with the CV's template and uses the CV's colour and font, so both documents look like a set. Change it in the letter editor's Design section, on the job page, from Preview, or by asking the AI chat.
+
 ### Export
 PDF (browser print engine → real, selectable text, correct A4/Letter size), Word (.docx), plain text and JSON.
 

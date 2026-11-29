@@ -349,10 +349,18 @@ export function demoChatLetter(message: string, body: string): ChatLetterRespons
     next = next.replace(/^Hi /m, "Dear ").replace(/Thanks,/g, "Kind regards,");
     changes.push("More formal greeting and sign-off");
   }
+  const LETTER_WORDS = ["match", "modern", "classic", "harvard", "plain", "minimal", "executive", "sidebar", "banner", "elegant", "corporate", "tech", "memo"] as const;
+  let template: (typeof LETTER_WORDS)[number] | null = null;
+  if (/(template|design|look|style|layout|match)/.test(m)) {
+    template = /match|same as (my )?cv|like my cv/.test(m) ? "match" : (LETTER_WORDS.find((w) => w !== "match" && m.includes(w)) ?? null);
+    if (template) changes.push(`Letter design → ${template}`);
+  }
+  const bodyChanged = next !== body;
   return {
-    reply: changes.length ? `Done — ${changes.join(", ").toLowerCase()}. ${DEMO_NOTE}` : `I can shorten the letter or make it more formal in demo mode. ${DEMO_NOTE}`,
+    reply: changes.length ? `Done — ${changes.join(", ").toLowerCase()}. ${DEMO_NOTE}` : `I can shorten the letter, make it more formal or change its design in demo mode. ${DEMO_NOTE}`,
     changes,
-    updatedBody: changes.length ? next : null,
+    template,
+    updatedBody: bodyChanged ? next : null,
     followUps: ["Make it shorter", "Make it more formal"],
   };
 }

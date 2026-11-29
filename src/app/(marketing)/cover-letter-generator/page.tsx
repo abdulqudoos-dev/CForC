@@ -3,11 +3,12 @@ import Link from "next/link";
 import { ArrowRight, Building2, FileText, MessageSquareText, Sparkles } from "lucide-react";
 import { buttonClass } from "@/components/ui";
 import { CoverLetterSplit, Eyebrow, FinalCta, SectionTitle } from "@/components/marketing/sections";
+import { LetterGallery } from "@/components/marketing/LetterGallery";
 
 export const metadata: Metadata = {
   title: "AI Cover Letter Generator — Personal, Not Generic",
   description:
-    "Generate a cover letter from your CV and the job description in seconds. CForC links your real achievements to the role, matches your voice and avoids AI clichés.",
+    "Generate a cover letter from your CV and the job description in seconds, in 12 templates that match your CV. CForC links your real achievements to the role, matches your voice and avoids AI clichés.",
   alternates: { canonical: "/cover-letter-generator" },
 };
 
@@ -44,6 +45,14 @@ export default function CoverLetterPage() {
         ))}
       </section>
       <CoverLetterSplit />
+      <section id="templates" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20 sm:px-6">
+        <SectionTitle
+          eyebrow="Cover letter templates"
+          title={<>12 letter designs that <em>match your CV.</em></>}
+          sub="Pick one, or let CForC match your letter to your CV's template, colour and font automatically. Click any design to preview it full size."
+        />
+        <LetterGallery />
+      </section>
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <SectionTitle title="What makes a good cover letter in 2026?" center={false} />
         <div className="space-y-4 text-[16px] leading-relaxed text-ink-2">

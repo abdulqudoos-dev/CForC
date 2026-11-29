@@ -205,7 +205,7 @@ export const useStore = create<State>()(
     }),
     {
       name: "cforc-store-v1",
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       // v1 → v2: profile, LinkedIn drafts, shares and richer jobs.
@@ -218,6 +218,12 @@ export const useStore = create<State>()(
           s.linkedin = {};
           s.shares = {};
           s.jobs = ((s.jobs as JobApplication[]) ?? []).map((j) => newJob({ ...j }));
+        }
+        // Always fill any missing profile fields (defensive against partial saves).
+        s.profile = { ...emptyProfile(), ...((s.profile as Partial<Profile>) ?? {}) };
+        if (version < 3) {
+          // v2 → v3: cover letter templates ("match" keeps letters looking like their CV).
+          s.letters = ((s.letters as CoverLetter[]) ?? []).map((l) => ({ ...l, template: l.template ?? "match" }));
         }
         return s as unknown as State;
       },
