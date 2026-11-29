@@ -10,6 +10,7 @@ import { useHydrated } from "@/lib/store";
 import { ProviderBadge } from "./ProviderBadge";
 import { QuickInfo } from "./QuickInfo";
 import { AccountMenu, PlanMeter, SyncBadge } from "./Account";
+import { UpgradeButton } from "./Upgrade";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -80,6 +81,7 @@ export function AppFrame({ children, title, actions }: { children: React.ReactNo
           {title && <h1 className="hidden text-[15px] font-semibold lg:block">{title}</h1>}
           <div className="ml-auto flex items-center gap-2">
             <SyncBadge className="lg:hidden" />
+            <UpgradeButton />
             {actions}
             <QuickInfo />
             <Link href="/app/jobs/new" className={buttonClass("brand", "sm", "lg:hidden")}>

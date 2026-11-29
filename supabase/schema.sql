@@ -5,7 +5,7 @@
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
--- Plans: free = 3 CVs, premium ($15/month) = unlimited while premium_until is in the future
+-- Plans: free = 3 CVs, premium ($15/month or $144/year) = unlimited while premium_until is in the future
 -- (null = no end date, e.g. a manual grant).
 -- Users can READ their plan but never change it (no write policies);
 -- upgrades happen from the dashboard / a payment webhook (service role).
@@ -18,6 +18,7 @@ create table if not exists public.user_plans (
   updated_at    timestamptz not null default now()
 );
 alter table public.user_plans add column if not exists premium_until timestamptz;
+alter table public.user_plans add column if not exists billing_interval text check (billing_interval in ('month', 'year'));
 
 -- Profile: links, application answers and AI context (one JSON document per user).
 create table if not exists public.profiles (
@@ -209,5 +210,6 @@ revoke all on function public.handle_new_user() from public, anon, authenticated
 --     set plan = 'premium', premium_since = coalesce(user_plans.premium_since, now()),
 --         premium_until = greatest(coalesce(user_plans.premium_until, now()), now()) + interval '1 month',
 --         updated_at = now();
+-- For a yearly plan use interval '1 year' and also set billing_interval = 'year'.
 -- A payment webhook (Stripe invoice.paid) should do the same with premium_until = the period end.
 -- ---------------------------------------------------------------------

@@ -15,6 +15,7 @@ import { LogoMark } from "@/components/Logo";
 import { ProviderBadge } from "@/components/app/ProviderBadge";
 import { QuickInfo } from "@/components/app/QuickInfo";
 import { SyncBadge } from "@/components/app/Account";
+import { UpgradeButton } from "@/components/app/Upgrade";
 import { Button, Field, Input, ScoreRing, Segmented, Textarea } from "@/components/ui";
 import { ChatPanel } from "./ChatPanel";
 import { PreviewPane } from "./PreviewPane";
@@ -121,6 +122,7 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
         <SyncBadge className="hidden md:inline-flex" />
         <div className="ml-auto flex items-center gap-1.5">
           <ProviderBadge />
+          <UpgradeButton compact />
           <LetterPreviewButton
             letter={letter}
             resume={resume}

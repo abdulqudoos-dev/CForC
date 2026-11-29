@@ -19,11 +19,14 @@ Built with **Next.js 16 (App Router, Cache Components)**, **Tailwind CSS v4**, *
 
 What you get: email + password sign-up (with email confirmation), magic-link sign-in, password reset, `/app` protected by `src/proxy.ts`, and every CV, letter, job, LinkedIn draft, chat and profile synced to the account (`src/lib/sync.ts`, local-first: instant UI, works offline, newest edit wins). Row level security keeps each user's data private. Without the env vars the app still runs, local-only.
 
+### Google sign-in
+The login page has **Continue with Google**. It checks whether the Google provider is enabled first, so until you switch it on users see a friendly message instead of an error. To enable: Google Cloud Console → APIs & Services → Credentials → OAuth client (Web), authorized redirect URI `https://czubkiowdxpzpoepbobu.supabase.co/auth/v1/callback`; then Supabase → Authentication → Providers → Google → paste the client ID and secret → Save. No code changes needed.
+
 ### Plans
 - **Free:** 3 CVs (tailored copies count), every feature.
-- **Premium:** $15/month, unlimited CVs while `user_plans.premium_until` is in the future (null = no end date). When it lapses, existing CVs stay editable; only new ones beyond 3 are blocked.
+- **Premium:** $15/month or $144/year (save 20%, set in `src/lib/supabase/config.ts`), unlimited CVs while `user_plans.premium_until` is in the future (null = no end date). When it lapses, existing CVs stay editable; only new ones beyond 3 are blocked.
 - The limit is enforced **in the database** (`enforce_cv_limit` trigger) and in the UI (upgrade dialog). Users can read but never change their plan.
-- **Taking payments:** create a Stripe Payment Link for a $15 monthly subscription and set `NEXT_PUBLIC_CHECKOUT_URL` to it — the upgrade page links there with the user's email and id (`client_reference_id`). Set `NEXT_PUBLIC_BILLING_PORTAL_URL` to your Stripe customer portal link so members can cancel. Until a webhook is added, grant months manually with the SQL at the bottom of `schema.sql`; later, a Stripe webhook (`invoice.paid` → set `premium_until` to the period end) using the service role key automates it.
+- **Taking payments:** create Stripe Payment Links for the $15 monthly and $144 yearly subscriptions and set `NEXT_PUBLIC_CHECKOUT_URL_MONTHLY` and `NEXT_PUBLIC_CHECKOUT_URL_YEARLY` — the upgrade page links there with the user's email and id (`client_reference_id`). Set `NEXT_PUBLIC_BILLING_PORTAL_URL` to your Stripe customer portal link so members can cancel. Until a webhook is added, grant months manually with the SQL at the bottom of `schema.sql`; later, a Stripe webhook (`invoice.paid` → set `premium_until` to the period end) using the service role key automates it.
 
 ## Quick start
 

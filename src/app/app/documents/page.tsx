@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Copy, Eye, FileText, MoreHorizontal, Plus, Sparkles, Star, Trash2, Upload } from "lucide-react";
 import { useState } from "react";
 import { AppPage } from "@/components/app/AppShell";
+import { PremiumBanner } from "@/components/app/Upgrade";
 import { ScaledResume } from "@/components/resume/ScaledResume";
 import { PreviewButton } from "@/components/resume/PreviewModal";
 import { Badge, Button, buttonClass } from "@/components/ui";
@@ -46,6 +47,8 @@ function DashboardInner() {
           </Link>
         </div>
       </div>
+
+      <PremiumBanner className="mb-8" />
 
       {empty && (
         <div className="mb-10 grid gap-4 md:grid-cols-3">

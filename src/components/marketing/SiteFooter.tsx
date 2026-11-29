@@ -29,6 +29,9 @@ const COLS = [
       ["Pricing", "/pricing"],
       ["How the AI works", "/#truth-lock"],
       ["FAQ", "/#faq"],
+      ["Terms of Service", "/terms"],
+      ["Privacy Policy", "/privacy"],
+      ["Refund Policy", "/refund"],
     ],
   },
 ];
@@ -40,7 +43,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted">
-            The AI CV and cover letter studio that keeps you specific — and truthful. 3 CVs free, then $15/month. Cancel anytime.
+            The AI CV and cover letter studio that keeps you specific — and truthful. 3 CVs free, then from $12/month. Cancel anytime.
           </p>
         </div>
         {COLS.map((c) => (
@@ -61,7 +64,17 @@ export function SiteFooter() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6">
           <span>© 2026 CForC. Built for job seekers.</span>
-          <span>Your documents are stored on your device until you choose to sync.</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <Link href="/terms" className="hover:text-ink">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-ink">
+              Privacy
+            </Link>
+            <Link href="/refund" className="hover:text-ink">
+              Refunds
+            </Link>
+          </span>
         </div>
       </div>
     </footer>

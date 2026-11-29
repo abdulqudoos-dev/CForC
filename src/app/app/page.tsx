@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Bell, ChevronRight, FileText, Plus, Sparkles, Upload, UserRound } from "lucide-react";
 import { AppPage } from "@/components/app/AppShell";
+import { PremiumBanner } from "@/components/app/Upgrade";
 import { NewJobForm } from "@/components/app/NewJobForm";
 import { KitProgress, followUpDue } from "@/components/app/jobs";
 import { ScaledResume } from "@/components/resume/ScaledResume";
@@ -71,6 +72,8 @@ function HomeInner() {
           </div>
         </section>
       )}
+
+      <PremiumBanner />
 
       {due.length > 0 && (
         <section className="space-y-2">

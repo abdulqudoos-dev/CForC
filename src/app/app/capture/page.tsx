@@ -39,7 +39,12 @@ function Capture() {
   const router = useRouter();
   const [error, setError] = useState(false);
   useEffect(() => {
-    const data = decode(location.hash.slice(1));
+    let saved = "";
+    try {
+      saved = sessionStorage.getItem("cforc-login-hash") || "";
+      sessionStorage.removeItem("cforc-login-hash");
+    } catch {}
+    const data = decode(location.hash.slice(1) || saved.slice(1));
     if (!data?.description) {
       queueMicrotask(() => setError(true));
       return;

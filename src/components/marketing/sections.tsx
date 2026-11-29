@@ -24,7 +24,8 @@ import { ScaledResume } from "../resume/ScaledResume";
 import { TEMPLATE_META } from "../resume/ResumeDocument";
 import { sampleResume } from "@/lib/sample";
 import { cn } from "@/lib/utils";
-import { FREE_CV_LIMIT, PREMIUM_LABEL, PREMIUM_PRICE } from "@/lib/supabase/config";
+import { FREE_CV_LIMIT, PLANS } from "@/lib/supabase/config";
+import { PricingCards } from "./PricingCards";
 
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -200,7 +201,7 @@ const COMPARE = [
   ["Invents metrics to sound impressive", "Flags missing numbers and asks you for the real ones"],
   ["Stuffs keywords, even hidden ones", "Shows an honest keyword match and blocks hidden text"],
   ["Same generic tone for everyone", "Writes in your voice, consistent across CV and letter"],
-  ["$1.95 trial that becomes $25/month", `${FREE_CV_LIMIT} CVs free, then ${PREMIUM_LABEL}. Cancel anytime, in one click`],
+  ["$1.95 trial that becomes $25/month", `${FREE_CV_LIMIT} CVs free, then ${PLANS.month.label} or ${PLANS.year.label}. Cancel anytime`],
   ["Auto-applies with wrong details", "You review every application before it's sent"],
 ];
 
@@ -326,81 +327,15 @@ export function CoverLetterSplit() {
 
 /* --------------------------------- Pricing ------------------------------- */
 
-const PLANS = [
-  {
-    name: "Free",
-    price: "$0",
-    period: "to start",
-    blurb: `Everything, for your first ${FREE_CV_LIMIT} CVs.`,
-    features: [
-      `${FREE_CV_LIMIT} CVs (including tailored copies)`,
-      "AI import, AI chat editor & tailoring",
-      "Cover letters, outreach messages & LinkedIn writer",
-      "All 15 CV & 12 cover letter templates",
-      "PDF, Word & TXT export · cloud sync",
-    ],
-    cta: "Start free",
-    href: "/login?mode=signup",
-    highlight: false,
-  },
-  {
-    name: "Premium",
-    price: PREMIUM_PRICE,
-    period: "per month",
-    blurb: "Unlimited, for as long as you're job hunting.",
-    features: [
-      "Unlimited CVs and tailored copies",
-      "A tailored CV for every job you apply to",
-      "Unlimited cover letters & messages",
-      "Shareable CV links with view alerts",
-      "All future templates & features",
-      "Cancel anytime — your CVs stay yours",
-    ],
-    cta: `Get Premium — ${PREMIUM_LABEL}`,
-    href: "/app/upgrade",
-    highlight: true,
-  },
-];
-
 export function Pricing() {
   return (
     <section id="pricing" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-24 sm:px-6">
       <SectionTitle
         eyebrow="Honest pricing"
-        title={<>Free to start. <em>{PREMIUM_LABEL}</em> when you need more.</>}
-        sub={`Your first ${FREE_CV_LIMIT} CVs are free with every feature. Need more? Premium is ${PREMIUM_LABEL} for unlimited — no hidden trials, cancel anytime in one click.`}
+        title={<>Free to start. <em>From {PLANS.year.perMonth}/month</em> when you need more.</>}
+        sub={`Your first ${FREE_CV_LIMIT} CVs are free with every feature. Premium is ${PLANS.month.label}, or ${PLANS.year.label} (save ${PLANS.year.savePct}%). No hidden trials — cancel anytime in one click.`}
       />
-      <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2">
-        {PLANS.map((p) => (
-          <div
-            key={p.name}
-            className={cn(
-              "relative flex flex-col rounded-3xl border p-8",
-              p.highlight ? "border-ink bg-ink text-white shadow-2xl md:-translate-y-3" : "border-line bg-white",
-            )}
-          >
-            {p.highlight && (
-              <span className="absolute -top-3 left-8 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-ink">Best value</span>
-            )}
-            <div className="text-sm font-medium opacity-70">{p.name}</div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-display text-6xl">{p.price}</span>
-              <span className="text-sm opacity-60">{p.period}</span>
-            </div>
-            <p className="mt-2 text-sm opacity-70">{p.blurb}</p>
-            <ul className="mt-6 flex-1 space-y-3">
-              {p.features.map((f) => (
-                <li key={f} className="flex items-start gap-2.5 text-sm">
-                  <Check className={cn("mt-0.5 size-4 shrink-0", p.highlight ? "text-lime" : "text-emerald-600")} /> {f}
-                </li>
-              ))}
-            </ul>
-            <Link href={p.href} className={buttonClass(p.highlight ? "secondary" : "primary", "lg", "mt-8 w-full")}>
-              {p.cta}
-            </Link>
-          </div>
-        ))}
-      </div>
+      <PricingCards />
     </section>
   );
 }
@@ -426,7 +361,7 @@ export const FAQS = [
   },
   {
     q: "How much does it cost? Can I cancel?",
-    a: `Your first ${FREE_CV_LIMIT} CVs are free, with every feature included. After that, Premium is ${PREMIUM_LABEL} for unlimited CVs. Cancel anytime in one click — you keep access until the end of the month you paid for, and your CVs stay in your account.`,
+    a: `Your first ${FREE_CV_LIMIT} CVs are free, with every feature included. After that, Premium is ${PLANS.month.label}, or ${PLANS.year.label} if you pay yearly (${PLANS.year.perMonth}/month — save ${PLANS.year.savePct}%). Cancel anytime in one click: you keep access until the end of the period you paid for, and your CVs stay in your account.`,
   },
   {
     q: "Do you support UK CVs and Europass formats?",

@@ -120,3 +120,12 @@ body {
   .break-inside-avoid { break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Legal pages */
+.legal h2 { margin-top: 2.5rem; margin-bottom: 0.75rem; font-size: 1.25rem; font-weight: 600; color: var(--ink); }
+.legal h3 { margin-top: 1.25rem; margin-bottom: 0.4rem; font-weight: 600; color: var(--ink); }
+.legal p { margin: 0.75rem 0; color: var(--ink-2); line-height: 1.7; }
+.legal ul { margin: 0.75rem 0; padding-left: 1.25rem; list-style: disc; color: var(--ink-2); }
+.legal li { margin: 0.35rem 0; line-height: 1.65; }
+.legal a { color: var(--brand); }
+.legal strong { color: var(--ink); }

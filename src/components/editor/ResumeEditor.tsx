@@ -26,6 +26,7 @@ import { LogoMark } from "@/components/Logo";
 import { ProviderBadge } from "@/components/app/ProviderBadge";
 import { QuickInfo } from "@/components/app/QuickInfo";
 import { SyncBadge } from "@/components/app/Account";
+import { UpgradeButton } from "@/components/app/Upgrade";
 import { ShareMenu } from "@/components/app/ShareMenu";
 import { ChatPanel } from "./ChatPanel";
 import { ContentPanel } from "./ContentPanel";
@@ -157,6 +158,7 @@ export function ResumeEditor({ resume }: { resume: Resume }) {
         <SyncBadge className="hidden md:inline-flex" />
         <div className="ml-auto flex items-center gap-1.5">
           <ProviderBadge />
+          <UpgradeButton compact />
           <PreviewButton
             resume={resume}
             onApply={applyTemplate}

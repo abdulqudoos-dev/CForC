@@ -35,6 +35,7 @@ export default function Home() {
               offers: [
                 { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
                 { "@type": "Offer", name: "Premium (monthly)", price: "15", priceCurrency: "USD", priceSpecification: { "@type": "UnitPriceSpecification", price: "15", priceCurrency: "USD", billingDuration: "P1M", unitCode: "MON" } },
+                { "@type": "Offer", name: "Premium (yearly)", price: "144", priceCurrency: "USD", priceSpecification: { "@type": "UnitPriceSpecification", price: "144", priceCurrency: "USD", billingDuration: "P1Y", unitCode: "ANN" } },
               ],
             },
             {
