@@ -12,7 +12,6 @@ import { contentOf, ACCENTS } from "@/lib/sample";
 import { humanCheck } from "@/lib/analysis";
 import { exportLetterDocx, exportLetterTxt, exportPdf } from "@/lib/client/export";
 import { LogoMark } from "@/components/Logo";
-import { ProviderBadge } from "@/components/app/ProviderBadge";
 import { QuickInfo } from "@/components/app/QuickInfo";
 import { SyncBadge } from "@/components/app/Account";
 import { UpgradeButton } from "@/components/app/Upgrade";
@@ -121,7 +120,6 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
         />
         <SyncBadge className="hidden md:inline-flex" />
         <div className="ml-auto flex items-center gap-1.5">
-          <ProviderBadge />
           <UpgradeButton compact />
           <LetterPreviewButton
             letter={letter}

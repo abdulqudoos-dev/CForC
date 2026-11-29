@@ -23,7 +23,6 @@ import { contentOf } from "@/lib/sample";
 import { exportDocx, exportJson, exportPdf, exportTxt } from "@/lib/client/export";
 import { ResumeDocument, pageFor } from "@/components/resume/ResumeDocument";
 import { LogoMark } from "@/components/Logo";
-import { ProviderBadge } from "@/components/app/ProviderBadge";
 import { QuickInfo } from "@/components/app/QuickInfo";
 import { SyncBadge } from "@/components/app/Account";
 import { UpgradeButton } from "@/components/app/Upgrade";
@@ -157,7 +156,6 @@ export function ResumeEditor({ resume }: { resume: Resume }) {
         />
         <SyncBadge className="hidden md:inline-flex" />
         <div className="ml-auto flex items-center gap-1.5">
-          <ProviderBadge />
           <UpgradeButton compact />
           <PreviewButton
             resume={resume}

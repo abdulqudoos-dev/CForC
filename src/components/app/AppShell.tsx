@@ -7,7 +7,6 @@ import { LinkedinIcon } from "../icons";
 import { Logo } from "../Logo";
 import { buttonClass } from "../ui";
 import { useHydrated } from "@/lib/store";
-import { ProviderBadge } from "./ProviderBadge";
 import { QuickInfo } from "./QuickInfo";
 import { AccountMenu, PlanMeter, SyncBadge } from "./Account";
 import { UpgradeButton } from "./Upgrade";
@@ -64,10 +63,7 @@ export function AppFrame({ children, title, actions }: { children: React.ReactNo
           </Link>
           <div className="space-y-2 px-1 pt-2">
             <PlanMeter />
-            <div className="flex items-center justify-between px-2">
-              <ProviderBadge className="!inline-flex" />
-              <SyncBadge />
-            </div>
+            <SyncBadge className="px-2" />
             <AccountMenu />
           </div>
         </div>

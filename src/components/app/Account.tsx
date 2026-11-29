@@ -3,24 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Cloud, CloudOff, Crown, Loader2, LogOut, Monitor, UserRound } from "lucide-react";
+import { AlertTriangle, CloudOff, Crown, LogOut, UserRound } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store";
 import { signOutEverywhere } from "@/lib/sync";
 import { FREE_CV_LIMIT, supabaseEnabled } from "@/lib/supabase/config";
 import { cn } from "@/lib/utils";
 
-/** "Saved" / "Saving…" indicator driven by the sync engine. */
+/** Sync warning driven by the sync engine: silent while everything is saving normally. */
 export function SyncBadge({ className }: { className?: string }) {
   const sync = useStore((s) => s.sync);
   const map = {
-    local: { icon: Monitor, label: "Saved on this device", cls: "text-muted" },
-    syncing: { icon: Loader2, label: "Syncing…", cls: "text-muted [&_svg]:animate-spin" },
-    saving: { icon: Loader2, label: "Saving…", cls: "text-muted [&_svg]:animate-spin" },
-    saved: { icon: Cloud, label: "Saved", cls: "text-emerald-700" },
     offline: { icon: CloudOff, label: "Offline — will sync", cls: "text-amber-700" },
     error: { icon: AlertTriangle, label: "Not synced — retrying", cls: "text-rose-700" },
   } as const;
+  if (sync !== "offline" && sync !== "error") return null;
   const m = map[sync];
   return (
     <span className={cn("inline-flex items-center gap-1 text-xs [&_svg]:size-3.5", m.cls, className)} title={m.label}>
