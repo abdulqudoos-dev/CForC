@@ -46,5 +46,8 @@ export function slugify(s: string) {
 export const SITE = {
   name: "CForC",
   tagline: "The AI CV & cover letter studio that keeps you specific — and truthful.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://cforc.app",
+  // NEXT_PUBLIC_SITE_URL wins; otherwise Vercel's production domain; otherwise a fallback.
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://c-for-c.vercel.app"),
 };
