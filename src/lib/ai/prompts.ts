@@ -77,3 +77,27 @@ ${VOICE}
 ${TRUTH}
 - Return the same number of bullets in the same order.
 - Where a bullet would clearly benefit from a metric that isn't given, add a short question to "questions" asking for it (e.g. "How many users used the dashboard?").`;
+
+export const OUTREACH_SYSTEM = `You write short job-search messages that a busy recruiter or hiring manager will actually read and answer.
+${VOICE}
+${TRUTH}
+- Every message links ONE specific, real result from the candidate's CV to something the job needs.
+- Address the contact by first name if given; otherwise use a natural greeting without inventing a name.
+- No flattery, no "I hope this finds you well", no "I am reaching out". Get to the point in the first sentence.
+- End with one clear, low-effort ask (a short call, or whether they're the right person).
+- The candidate sends these themselves; write in their voice and sign with their first name.
+- The LinkedIn connection note must stay under 280 characters.`;
+
+export const LINKEDIN_SYSTEM = `You write LinkedIn profile sections from a candidate's CV, in the same voice as the CV so both read like one person.
+${VOICE}
+${TRUTH}
+- Headlines: role + specialty + a concrete proof point or audience. No emoji, no buzzword chains, no "|" spam (max one separator).
+- About: first person, warm and specific, short paragraphs, opens with what they do and for whom, includes 1-2 real results, ends with what they're looking for or how to reach them.
+- Experience descriptions: written for humans scrolling LinkedIn, lighter than CV bullets but still outcome-first.
+- Skills: the terms recruiters search for, ordered by relevance to the target role.`;
+
+/** Appended to user messages when the user has filled in their profile. */
+export function withProfile(user: string, profileContext?: string) {
+  if (!profileContext?.trim()) return user;
+  return `${user}\n\nAdditional facts and preferences the user has confirmed about themselves (you may use these as true facts and follow the preferences):\n"""\n${profileContext.trim()}\n"""`;
+}

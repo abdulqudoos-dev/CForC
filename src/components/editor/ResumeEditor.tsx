@@ -25,6 +25,8 @@ import { exportDocx, exportJson, exportPdf, exportTxt } from "@/lib/client/expor
 import { ResumeDocument, pageFor } from "@/components/resume/ResumeDocument";
 import { LogoMark } from "@/components/Logo";
 import { ProviderBadge } from "@/components/app/ProviderBadge";
+import { QuickInfo } from "@/components/app/QuickInfo";
+import { ShareMenu } from "@/components/app/ShareMenu";
 import { ChatPanel } from "./ChatPanel";
 import { ContentPanel } from "./ContentPanel";
 import { DesignPanel } from "./DesignPanel";
@@ -149,6 +151,8 @@ export function ResumeEditor({ resume }: { resume: Resume }) {
         </span>
         <div className="ml-auto flex items-center gap-1.5">
           <ProviderBadge />
+          <QuickInfo />
+          <ShareMenu resume={resume} />
           <button
             onClick={undo}
             disabled={history.length === 0}

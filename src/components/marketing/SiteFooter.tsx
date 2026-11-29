@@ -9,7 +9,9 @@ const COLS = [
       ["Cover letter generator", "/cover-letter-generator"],
       ["ATS resume checker", "/ats-resume-checker"],
       ["CV templates", "/templates"],
-      ["Job tracker", "/app/tracker"],
+      ["Job tracker", "/app/jobs"],
+      ["LinkedIn profile writer", "/app/linkedin"],
+      ["Chrome extension", "/app/extension"],
     ],
   },
   {

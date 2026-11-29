@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/icon32.png" alt="" width="22" height="22" />
+      <strong>CFor<span class="brand">C</span></strong>
+      <button id="toggle-settings" class="icon" title="Settings">⚙</button>
+    </header>
+
+    <section id="settings" hidden>
+      <label for="app-url">Your CForC address</label>
+      <div class="row">
+        <input id="app-url" placeholder="https://your-app.vercel.app" />
+        <button id="save-url" class="small">Save</button>
+      </div>
+      <p class="hint">Copy it from CForC → Chrome extension.</p>
+    </section>
+
+    <main>
+      <button id="save-job" class="primary">
+        <span class="big">Save this job</span>
+        <span class="sub">Opens CForC and prepares your CV, letter & messages</span>
+      </button>
+      <button id="fill-form">
+        <span class="big">Fill this form</span>
+        <span class="sub">Uses your profile · nothing is submitted</span>
+      </button>
+      <button id="sync">
+        <span class="big">Sync my profile</span>
+        <span class="sub" id="sync-sub">Run this on your CForC tab</span>
+      </button>
+    </main>
+
+    <div id="status" role="status"></div>
+
+    <section id="quick">
+      <div class="quick-title">Click to copy</div>
+      <div id="quick-list"><p class="hint">Sync your profile to see your details here.</p></div>
+    </section>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

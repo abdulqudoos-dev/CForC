@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "CForC — Save jobs & autofill applications",
+  "short_name": "CForC",
+  "version": "1.0.0",
+  "description": "Save a job from LinkedIn, Indeed, Workday and more in one click, then fill application forms with your CForC profile. You always review before submitting.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CForC",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["activeTab", "scripting", "storage"]
+}

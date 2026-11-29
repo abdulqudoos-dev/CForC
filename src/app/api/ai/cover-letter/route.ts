@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { jsonRoute, ResumeIn } from "@/lib/ai/route";
+import { jsonRoute, ProfileContext, ResumeIn } from "@/lib/ai/route";
 import { structured } from "@/lib/ai/provider";
-import { COVER_LETTER_SYSTEM } from "@/lib/ai/prompts";
+import { COVER_LETTER_SYSTEM, withProfile } from "@/lib/ai/prompts";
 import { CoverLetterResponseSchema } from "@/lib/schema";
 import { demoCoverLetter } from "@/lib/ai/demo";
 import type { ResumeContent } from "@/lib/types";
@@ -18,6 +18,7 @@ const Body = z.object({
   tone: z.enum(["warm", "confident", "formal", "concise"]).default("warm"),
   length: z.enum(["short", "standard"]).default("standard"),
   voiceSample: z.string().max(6000).default(""),
+  profileContext: ProfileContext,
 });
 
 export const POST = jsonRoute(Body, async (body, provider) => {
@@ -27,7 +28,7 @@ export const POST = jsonRoute(Body, async (body, provider) => {
     name: "cover_letter",
     schema: CoverLetterResponseSchema,
     system: COVER_LETTER_SYSTEM,
-    user: [
+    user: withProfile([
       `Company: ${body.company || "(unknown)"}`,
       `Role: ${body.role || "(see job description)"}`,
       `Hiring manager: ${body.hiringManager || "(unknown — use a natural team greeting)"}`,
@@ -38,7 +39,7 @@ export const POST = jsonRoute(Body, async (body, provider) => {
       `Candidate resume JSON (only source of facts):\n${JSON.stringify(resume)}`,
     ]
       .filter(Boolean)
-      .join("\n\n"),
+      .join("\n\n"), body.profileContext),
     effort: "medium",
   });
 });

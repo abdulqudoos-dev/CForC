@@ -144,3 +144,36 @@ export type TailorResponse = z.infer<typeof TailorResponseSchema>;
 export type CoverLetterResponse = z.infer<typeof CoverLetterResponseSchema>;
 export type ImproveBulletsResponse = z.infer<typeof ImproveBulletsSchema>;
 export type JobFitOut = z.infer<typeof JobFitSchema>;
+
+const MessageSchema = z.object({
+  subject: z.string().describe("Email subject line; empty string for LinkedIn messages"),
+  body: z.string(),
+});
+
+export const OutreachSchema = z.object({
+  email: MessageSchema.describe("Short email to the recruiter / hiring manager, 90-140 words"),
+  linkedinNote: MessageSchema.describe("LinkedIn connection request note. Body MUST be under 280 characters. Subject empty."),
+  linkedinMessage: MessageSchema.describe("LinkedIn direct message after connecting, 60-110 words. Subject empty."),
+  followUp: MessageSchema.describe("Polite follow-up email ~7 days after applying, 60-100 words"),
+  thankYou: MessageSchema.describe("Thank-you email after an interview, 70-120 words, with a placeholder like [topic we discussed]"),
+});
+
+export const LinkedInSchema = z.object({
+  headlines: z.array(z.string()).describe("3 headline options, each under 220 characters"),
+  about: z.string().describe("LinkedIn About section, 150-300 words, first person, short paragraphs"),
+  experiences: z
+    .array(
+      z.object({
+        id: z.string().describe("Same id as the resume experience item"),
+        role: z.string(),
+        company: z.string(),
+        description: z.string().describe("LinkedIn experience description: 1 short intro line + 2-4 bullets starting with •"),
+      }),
+    )
+    .describe("One entry per resume experience item, same order"),
+  skills: z.array(z.string()).describe("Top 10 skills for the LinkedIn Skills section, most important first"),
+  tips: z.array(z.string()).describe("2-4 short, specific tips to improve the profile"),
+});
+
+export type OutreachOut = z.infer<typeof OutreachSchema>;
+export type LinkedInOut = z.infer<typeof LinkedInSchema>;

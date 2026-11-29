@@ -51,3 +51,5 @@ export const History = z
   .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(8000) }))
   .max(30)
   .default([]);
+
+export const ProfileContext = z.string().max(8000).default("");

@@ -173,8 +173,11 @@ export function FeatureBento() {
         <FeatureCard icon={PenLine} title="Sounds-human check" body="Flags “leverage”, “spearheaded” and other AI tells, plus vague bullets with no outcome. One click to fix." className="md:col-span-2" />
         <FeatureCard icon={FileSearch} title="ATS parse preview" body="See the plain text a parser extracts. No hidden keywords, no white-text tricks — just a clean read." className="md:col-span-2" />
         <FeatureCard icon={FileText} title="Cover letters that read human" body="Linked to your real stories and the job's needs. 150-word email version or a full letter, same voice as your CV." className="md:col-span-2" />
+        <FeatureCard icon={KanbanSquare} title="One page per job" body="Paste a job ad once. Your tailored CV, cover letter, recruiter email, LinkedIn note and follow-up are all there, ready to copy." className="md:col-span-3" />
         <FeatureCard icon={Globe2} title="Regional formats" body="US resume, UK CV, Europass-style and Gulf formats — headings, page size and conventions handled." className="md:col-span-3" />
-        <FeatureCard icon={KanbanSquare} title="Application tracker" body="Kanban board that remembers which CV and letter went to which job." className="md:col-span-3" />
+        <FeatureCard icon={Briefcase} title="LinkedIn profile writer" body="Headline options, About section and experience text written from your CV, in the same voice." className="md:col-span-2" />
+        <FeatureCard icon={MousePointerClick} title="Chrome extension" body="Save jobs from LinkedIn, Indeed or Workday in one click and autofill application forms. You always review before submitting." className="md:col-span-2" />
+        <FeatureCard icon={BadgeCheck} title="Know when it's read" body="Share a web link to your CV and get notified when someone opens it — no more wondering if a human saw it." className="md:col-span-2" />
       </div>
     </section>
   );
@@ -338,7 +341,7 @@ const PLANS = [
     price: "$7",
     period: "per week",
     blurb: "For the weeks you're actively applying.",
-    features: ["Unlimited AI chat edits", "Tailor to every job description", "Unlimited cover letters", "Honest job-fit scoring", "Application tracker", "Cancel in one click"],
+    features: ["Unlimited AI chat edits", "Tailor to every job description", "Unlimited cover letters & messages", "LinkedIn profile writer", "Shareable CV with view alerts", "Cancel in one click"],
     cta: "Get the pass",
     href: "/app/new",
     highlight: true,

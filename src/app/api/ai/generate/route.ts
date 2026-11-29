@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { jsonRoute } from "@/lib/ai/route";
+import { jsonRoute, ProfileContext } from "@/lib/ai/route";
 import { structured } from "@/lib/ai/provider";
-import { GENERATE_SYSTEM } from "@/lib/ai/prompts";
+import { GENERATE_SYSTEM, withProfile } from "@/lib/ai/prompts";
 import { ResumeContentSchema } from "@/lib/schema";
 import { demoGenerate } from "@/lib/ai/demo";
 
@@ -12,6 +12,7 @@ const Body = z.object({
   role: z.string().max(200).default(""),
   level: z.string().max(60).default(""),
   region: z.string().max(10).default("us"),
+  profileContext: ProfileContext,
 });
 
 export const POST = jsonRoute(Body, async (body, provider) => {
@@ -20,7 +21,10 @@ export const POST = jsonRoute(Body, async (body, provider) => {
     name: "resume",
     schema: ResumeContentSchema,
     system: GENERATE_SYSTEM,
-    user: `Target role: ${body.role || "(not specified)"}\nSeniority: ${body.level || "(not specified)"}\nRegion format: ${body.region}\n\nAbout me (the ONLY source of facts):\n"""\n${body.prompt}\n"""`,
+    user: withProfile(
+      `Target role: ${body.role || "(not specified)"}\nSeniority: ${body.level || "(not specified)"}\nRegion format: ${body.region}\n\nAbout me (the main source of facts):\n"""\n${body.prompt}\n"""`,
+      body.profileContext,
+    ),
     effort: "medium",
   });
 });

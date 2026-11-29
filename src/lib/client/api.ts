@@ -1,6 +1,10 @@
 "use client";
 
+import { useStore } from "../store";
+import { profileContext } from "../profile";
 import type {
+  LinkedInOut,
+  OutreachOut,
   ChatLetterResponse,
   ChatResumeResponse,
   CoverLetterResponse,
@@ -12,11 +16,13 @@ import type {
 
 export type Provider = "anthropic" | "openai" | "demo";
 
-async function post<T>(path: string, body: unknown): Promise<{ data: T; provider: Provider }> {
+async function post<T>(path: string, body: object): Promise<{ data: T; provider: Provider }> {
+  // Every AI call gets the user's profile (extra facts, goals, voice) automatically.
+  const ctx = profileContext(useStore.getState().profile);
   const res = await fetch(`/api/ai/${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...body, profileContext: ctx }),
   });
   const json = await res.json().catch(() => ({ error: "Bad response from server" }));
   if (!res.ok) throw new Error(json.error || `Request failed (${res.status})`);
@@ -62,6 +68,16 @@ export const api = {
     length: string;
     voiceSample?: string;
   }) => post<CoverLetterResponse>("cover-letter", body),
+  messages: (body: {
+    resume: unknown;
+    company: string;
+    role: string;
+    jobDescription: string;
+    contactName?: string;
+    contactRole?: string;
+    instruction?: string;
+  }) => post<OutreachOut>("messages", body),
+  linkedin: (body: { resume: unknown; targetRole?: string }) => post<LinkedInOut>("linkedin", body),
   improve: (body: { bullets: string[]; role?: string; company?: string; instruction?: string }) =>
     post<ImproveBulletsResponse>("improve", body),
 };

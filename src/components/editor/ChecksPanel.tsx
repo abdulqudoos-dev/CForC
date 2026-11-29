@@ -16,8 +16,9 @@ export function ChecksPanel({ resume, askAI }: { resume: Resume; askAI: (prompt:
   const ats = useMemo(() => atsChecks(content), [content]);
   const human = useMemo(() => humanCheck(resumeHumanFields(content)), [content]);
   const text = useMemo(() => resumeToPlainText(content), [content]);
-  const voice = useStore((s) => s.voiceSample);
-  const setVoice = useStore((s) => s.setVoiceSample);
+  const voice = useStore((s) => s.profile.voiceSample);
+  const updateProfile = useStore((s) => s.updateProfile);
+  const setVoice = (voiceSample: string) => updateProfile({ voiceSample });
 
   return (
     <div className="space-y-4">
@@ -104,7 +105,7 @@ export function ChecksPanel({ resume, askAI }: { resume: Resume; askAI: (prompt:
           )}
           <details className="rounded-xl border border-line bg-white p-3">
             <summary className="cursor-pointer text-[13px] font-medium">Your writing sample (optional)</summary>
-            <p className="mt-2 text-xs text-muted">Paste an email or post you wrote. The AI mirrors your voice in rewrites and cover letters.</p>
+            <p className="mt-2 text-xs text-muted">Paste an email or post you wrote. Saved to your profile — the AI mirrors your voice everywhere.</p>
             <Textarea rows={4} className="mt-2" value={voice} onChange={(e) => setVoice(e.target.value)} placeholder="Paste something you wrote…" />
           </details>
           <Button

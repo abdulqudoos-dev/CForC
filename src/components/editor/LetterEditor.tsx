@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCheck, Copy, Eye, MessageSquare, PanelRightClose, PanelRightOpen, PencilLine, RefreshCw, Sparkles, Undo2 } from "lucide-react";
-import type { CoverLetter, Resume } from "@/lib/types";
+import type { CoverLetter } from "@/lib/types";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/client/api";
 import { contentOf, ACCENTS } from "@/lib/sample";
@@ -13,69 +13,19 @@ import { humanCheck } from "@/lib/analysis";
 import { exportLetterDocx, exportLetterTxt, exportPdf } from "@/lib/client/export";
 import { LogoMark } from "@/components/Logo";
 import { ProviderBadge } from "@/components/app/ProviderBadge";
+import { QuickInfo } from "@/components/app/QuickInfo";
 import { Button, Field, Input, ScoreRing, Segmented, Textarea } from "@/components/ui";
 import { ChatPanel } from "./ChatPanel";
 import { PreviewPane } from "./PreviewPane";
 import { PrintPortal } from "./PrintPortal";
 import { ExportMenu } from "./ExportMenu";
 import { PAGE } from "@/components/resume/ResumeDocument";
+import { LetterDocument } from "@/components/resume/LetterDocument";
 import { cn } from "@/lib/utils";
-
-function LetterDocument({ letter, resume, editable, onBody }: { letter: CoverLetter; resume: Resume | null; editable?: boolean; onBody?: (b: string) => void }) {
-  const b = resume?.basics;
-  const ta = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    if (ta.current) {
-      ta.current.style.height = "auto";
-      ta.current.style.height = `${ta.current.scrollHeight}px`;
-    }
-  }, [letter.body]);
-  const date = useMemo(() => new Date(letter.updatedAt).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }), [letter.updatedAt]);
-  return (
-    <div className="cv-page font-cv-sans bg-white text-[#1d1d24]" style={{ width: PAGE.a4.w, minHeight: PAGE.a4.h, fontSize: 14, lineHeight: 1.65 }}>
-      <div className="h-2" style={{ background: letter.accent }} />
-      <div className="px-[64px] py-[52px]">
-        <header className="mb-10 flex items-end justify-between gap-6 border-b border-black/10 pb-6">
-          <div>
-            <div className="text-[28px] font-bold leading-none tracking-tight">{b?.name || "Your Name"}</div>
-            {b?.headline && <div className="mt-1.5 font-medium" style={{ color: letter.accent }}>{b.headline}</div>}
-          </div>
-          <div className="text-right text-[12px] leading-snug opacity-70">
-            {[b?.email, b?.phone, b?.location, b?.linkedin].filter(Boolean).map((x, i) => (
-              <div key={i}>{x}</div>
-            ))}
-          </div>
-        </header>
-        <div className="mb-8 text-[13px] opacity-75">
-          <div>{date}</div>
-          {(letter.hiringManager || letter.company) && (
-            <div className="mt-3">
-              {letter.hiringManager && <div className="font-medium text-[#1d1d24] opacity-100">{letter.hiringManager}</div>}
-              {letter.company && <div>{letter.company}</div>}
-            </div>
-          )}
-          {letter.role && <div className="mt-3 font-semibold text-[#1d1d24]">Re: {letter.role}</div>}
-        </div>
-        {editable ? (
-          <textarea
-            ref={ta}
-            value={letter.body}
-            onChange={(e) => onBody?.(e.target.value)}
-            placeholder="Your letter will appear here. Click Generate, or start typing…"
-            className="w-full resize-none overflow-hidden bg-transparent outline-none placeholder:text-black/30"
-            spellCheck
-          />
-        ) : (
-          <div className="whitespace-pre-wrap">{letter.body}</div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export function LetterEditor({ letter }: { letter: CoverLetter }) {
   const params = useSearchParams();
-  const { updateLetter, resumes, voiceSample } = useStore();
+  const { updateLetter, resumes } = useStore();
   const resume = resumes.find((r) => r.id === letter.resumeId) ?? null;
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState("");
@@ -111,7 +61,6 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
         companyNotes: notes,
         tone: letter.tone,
         length: letter.length,
-        voiceSample,
       });
       if (letter.body) remember();
       set({ body: data.body });
@@ -169,6 +118,7 @@ export function LetterEditor({ letter }: { letter: CoverLetter }) {
         </span>
         <div className="ml-auto flex items-center gap-1.5">
           <ProviderBadge />
+          <QuickInfo />
           <button onClick={undo} disabled={!past.length} className="hidden h-8 items-center gap-1.5 rounded-lg px-2.5 text-[13px] text-ink-2 hover:bg-paper-2 disabled:opacity-30 sm:flex">
             <Undo2 className="size-4" /> Undo
           </button>

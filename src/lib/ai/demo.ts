@@ -10,6 +10,8 @@ import type {
   CoverLetterResponse,
   ImproveBulletsResponse,
   TailorResponse,
+  LinkedInOut,
+  OutreachOut,
 } from "../schema";
 import { emptyContent, sampleContent } from "../sample";
 import { extractKeywords, heuristicFit, AI_CLICHES } from "../analysis";
@@ -357,8 +359,10 @@ export function demoChatLetter(message: string, body: string): ChatLetterRespons
 
 /* ------------------------------ tailoring ----------------------------- */
 
-export function demoTailor(content: ResumeContent, jd: string): TailorResponse {
+export function demoTailor(content: ResumeContent, jd: string, company = ""): TailorResponse {
   const fit = heuristicFit(content, jd);
+  const co = company.toLowerCase();
+  if (co) fit.missing = fit.missing.filter((m) => !co.includes(m) && !m.includes(co));
   const next: ResumeContent = structuredClone(content);
   const kws = new Set(fit.matched);
   next.skills = next.skills.map((g) => ({
@@ -441,5 +445,86 @@ export function demoImprove(bullets: string[]): ImproveBulletsResponse {
       .filter((b) => !/\d/.test(b))
       .slice(0, 3)
       .map((b) => `What changed after “${b.slice(0, 40)}${b.length > 40 ? "…" : ""}”? Any number (users, %, time saved, revenue)?`),
+  };
+}
+
+/* ------------------------------ outreach ------------------------------ */
+
+
+function bestResult(content: ResumeContent) {
+  for (const e of content.experience) {
+    const b = e.bullets.find((x) => /\d/.test(x)) || e.bullets.find(Boolean);
+    if (b) return { text: b.trim().replace(/\.$/, ""), company: e.company, role: e.role };
+  }
+  return null;
+}
+
+export function demoOutreach(
+  content: ResumeContent,
+  job: { company: string; role: string; contactName: string },
+): OutreachOut {
+  const first = (content.basics.name || "Your Name").split(/\s+/)[0];
+  const hi = job.contactName ? `Hi ${job.contactName.split(/\s+/)[0]},` : "Hi there,";
+  const best = bestResult(content);
+  const proof = best ? `At ${best.company}, I ${best.text.charAt(0).toLowerCase()}${best.text.slice(1)}.` : `I work as ${content.basics.headline || "a professional in this field"}.`;
+  const role = job.role || "the open role";
+  const co = job.company || "your team";
+  let note = `${hi} I applied for ${role} at ${co}. ${best ? `Recent result: ${best.text}.` : ""} Would be glad to connect. – ${first}`;
+  if (note.length > 280) note = `${note.slice(0, 274).replace(/\s+\S*$/, "")}… – ${first}`;
+  return {
+    email: {
+      subject: `${role} — ${content.basics.name || first}`,
+      body: `${hi}\n\nI just applied for ${role} at ${co}. ${proof} That's the kind of work the role describes, and I'd like to do more of it with you.\n\nWould a 15-minute call next week be useful? My CV is attached.\n\nThanks,\n${first}`,
+    },
+    linkedinNote: { subject: "", body: note },
+    linkedinMessage: {
+      subject: "",
+      body: `${hi} thanks for connecting. I applied for ${role} at ${co}. ${proof}\n\nIf you're the right person to talk to about the role, I'd love 15 minutes. If not, could you point me to who is?\n\n${first}`,
+    },
+    followUp: {
+      subject: `Following up — ${role}`,
+      body: `${hi}\n\nI applied for ${role} at ${co} last week and wanted to check in. I'm still very interested — ${proof.charAt(0).toLowerCase()}${proof.slice(1)}\n\nHappy to share anything else that helps.\n\nThanks,\n${first}`,
+    },
+    thankYou: {
+      subject: `Thank you — ${role} interview`,
+      body: `${hi}\n\nThanks for your time today. I enjoyed hearing about [topic we discussed], and it made me more excited about ${role} at ${co}.\n\n${proof} I'd bring the same focus to your team.\n\nLooking forward to the next steps.\n\nBest,\n${first}`,
+    },
+  };
+}
+
+/* ------------------------------ LinkedIn ------------------------------ */
+
+export function demoLinkedIn(content: ResumeContent, targetRole: string): LinkedInOut {
+  const b = content.basics;
+  const role = targetRole || b.headline || content.experience[0]?.role || "Professional";
+  const best = bestResult(content);
+  const skills = content.skills.flatMap((s) => s.items).map((x) => x.trim()).filter(Boolean);
+  const top = skills.slice(0, 3).join(", ");
+  return {
+    headlines: [
+      `${role}${top ? ` · ${top}` : ""}`,
+      `${role}${content.experience[0]?.company ? ` at ${content.experience[0].company}` : ""}${best ? ` — ${best.text.split(",")[0].slice(0, 90)}` : ""}`,
+      `${role} helping teams ship work that users notice`,
+    ].map((h) => h.slice(0, 220)),
+    about: [
+      b.summary || `I'm a ${role.toLowerCase()}.`,
+      best ? `Recently at ${best.company}: ${best.text}.` : "",
+      top ? `I work mostly with ${top}.` : "",
+      `I'm open to ${role} roles — the best way to reach me is a message here${b.email ? ` or ${b.email}` : ""}.`,
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
+    experiences: content.experience.map((e) => ({
+      id: e.id,
+      role: e.role,
+      company: e.company,
+      description: [`${e.role} at ${e.company}.`, ...e.bullets.filter(Boolean).slice(0, 4).map((x) => `• ${x}`)].join("\n"),
+    })),
+    skills: skills.slice(0, 10),
+    tips: [
+      "Use a clear, friendly headshot and a simple banner related to your field.",
+      "Turn on “Open to work” for recruiters only if you're job hunting quietly.",
+      "Ask two former colleagues for short recommendations that mention a specific result.",
+    ],
   };
 }

@@ -8,11 +8,15 @@ import type {
   CoverLetter,
   JobApplication,
   JobStatus,
+  LinkedInDraft,
+  Profile,
   Resume,
   ResumeContent,
   ResumeDesign,
+  ShareInfo,
 } from "./types";
 import { newCoverLetter, newResume, normalizeContent } from "./sample";
+import { emptyProfile, fillBasicsFromProfile, fillProfileFromResume } from "./profile";
 import { uid } from "./utils";
 
 /**
@@ -25,8 +29,9 @@ interface State {
   letters: CoverLetter[];
   jobs: JobApplication[];
   chats: Record<string, ChatMessage[]>;
-  /** User's own writing sample used by the "sounds human" rewrite. */
-  voiceSample: string;
+  profile: Profile;
+  linkedin: Record<string, LinkedInDraft>;
+  shares: Record<string, ShareInfo>;
 
   createResume: (content: ResumeContent, title?: string, design?: Partial<ResumeDesign>) => string;
   updateResume: (id: string, patch: Partial<Resume>) => void;
@@ -46,7 +51,38 @@ interface State {
 
   pushChat: (docId: string, msg: Omit<ChatMessage, "id" | "createdAt">) => void;
   clearChat: (docId: string) => void;
-  setVoiceSample: (s: string) => void;
+  updateProfile: (patch: Partial<Profile>) => void;
+  saveLinkedIn: (draft: LinkedInDraft) => void;
+  setShare: (resumeId: string, share: ShareInfo | null) => void;
+}
+
+export function newJob(partial: Partial<JobApplication> = {}): JobApplication {
+  const now = Date.now();
+  return {
+    id: uid("job"),
+    company: "",
+    role: "",
+    url: "",
+    location: "",
+    description: "",
+    status: "saved",
+    resumeId: null,
+    tailoredResumeId: null,
+    coverLetterId: null,
+    notes: "",
+    fitScore: null,
+    fit: null,
+    unsupported: [],
+    contactName: "",
+    contactRole: "",
+    contactEmail: "",
+    messages: {},
+    source: "",
+    appliedAt: null,
+    createdAt: now,
+    updatedAt: now,
+    ...partial,
+  };
 }
 
 export const useStore = create<State>()(
@@ -56,11 +92,22 @@ export const useStore = create<State>()(
       letters: [],
       jobs: [],
       chats: {},
-      voiceSample: "",
+      profile: emptyProfile(),
+      linkedin: {},
+      shares: {},
 
       createResume: (content, title, design) => {
-        const r = newResume(normalizeContent(content), title, design);
-        set((s) => ({ resumes: [r, ...s.resumes] }));
+        const { profile, resumes } = get();
+        const filled = fillBasicsFromProfile(normalizeContent(content), profile);
+        const r = newResume(filled, title, design);
+        set((s) => ({
+          resumes: [r, ...s.resumes],
+          // The first CV seeds the profile, and becomes the master CV.
+          profile: {
+            ...fillProfileFromResume(s.profile, filled),
+            defaultResumeId: s.profile.defaultResumeId ?? (resumes.length === 0 ? r.id : null),
+          },
+        }));
         return r.id;
       },
       updateResume: (id, patch) =>
@@ -97,7 +144,14 @@ export const useStore = create<State>()(
         set((s) => {
           const chats = { ...s.chats };
           delete chats[id];
-          return { resumes: s.resumes.filter((r) => r.id !== id), chats };
+          const shares = { ...s.shares };
+          delete shares[id];
+          return {
+            resumes: s.resumes.filter((r) => r.id !== id),
+            chats,
+            shares,
+            profile: s.profile.defaultResumeId === id ? { ...s.profile, defaultResumeId: null } : s.profile,
+          };
         }),
 
       createLetter: (partial) => {
@@ -112,23 +166,7 @@ export const useStore = create<State>()(
       deleteLetter: (id) => set((s) => ({ letters: s.letters.filter((l) => l.id !== id) })),
 
       addJob: (partial) => {
-        const now = Date.now();
-        const job: JobApplication = {
-          id: uid("job"),
-          company: "",
-          role: "",
-          url: "",
-          location: "",
-          description: "",
-          status: "saved",
-          resumeId: null,
-          coverLetterId: null,
-          notes: "",
-          fitScore: null,
-          createdAt: now,
-          updatedAt: now,
-          ...partial,
-        };
+        const job = newJob(partial);
         set((s) => ({ jobs: [job, ...s.jobs] }));
         return job.id;
       },
@@ -136,7 +174,10 @@ export const useStore = create<State>()(
         set((s) => ({
           jobs: s.jobs.map((j) => (j.id === id ? { ...j, ...patch, updatedAt: Date.now() } : j)),
         })),
-      moveJob: (id, status) => get().updateJob(id, { status }),
+      moveJob: (id, status) => {
+        const job = get().jobs.find((j) => j.id === id);
+        get().updateJob(id, { status, appliedAt: status === "applied" && !job?.appliedAt ? Date.now() : (job?.appliedAt ?? null) });
+      },
       deleteJob: (id) => set((s) => ({ jobs: s.jobs.filter((j) => j.id !== id) })),
 
       pushChat: (docId, msg) =>
@@ -152,12 +193,34 @@ export const useStore = create<State>()(
           delete chats[docId];
           return { chats };
         }),
-      setVoiceSample: (voiceSample) => set({ voiceSample }),
+      updateProfile: (patch) => set((s) => ({ profile: { ...s.profile, ...patch } })),
+      saveLinkedIn: (draft) => set((s) => ({ linkedin: { ...s.linkedin, [draft.resumeId]: draft } })),
+      setShare: (resumeId, share) =>
+        set((s) => {
+          const shares = { ...s.shares };
+          if (share) shares[resumeId] = share;
+          else delete shares[resumeId];
+          return { shares };
+        }),
     }),
     {
       name: "cforc-store-v1",
+      version: 2,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
+      // v1 → v2: profile, LinkedIn drafts, shares and richer jobs.
+      migrate: (persisted, version) => {
+        const s = (persisted ?? {}) as Record<string, unknown>;
+        if (version < 2) {
+          const voice = typeof s.voiceSample === "string" ? s.voiceSample : "";
+          delete s.voiceSample;
+          s.profile = { ...emptyProfile(), voiceSample: voice };
+          s.linkedin = {};
+          s.shares = {};
+          s.jobs = ((s.jobs as JobApplication[]) ?? []).map((j) => newJob({ ...j }));
+        }
+        return s as unknown as State;
+      },
     },
   ),
 );

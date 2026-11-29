@@ -20,11 +20,19 @@ No key? The app runs in **Demo AI** mode (local heuristics) so every screen work
 | --- | --- | --- |
 | Landing (SEO) | `/` | Hero, features, templates, comparison, pricing, FAQ (+ JSON-LD) |
 | SEO pages | `/templates`, `/cover-letter-generator`, `/ats-resume-checker`, `/pricing` | Keyword-targeted pages; the ATS checker is a working free tool |
-| Dashboard | `/app` | All CVs and letters, duplicate / delete |
+| Home | `/app` | Paste a job → everything prepared. Active applications, follow-up reminders, recent docs |
+| Application page | `/app/jobs/[id]` | One page per job: tailored CV, cover letter, recruiter email, LinkedIn note & message, follow-up, thank-you, fit score, share link, your details to copy |
+| Jobs | `/app/jobs` | Kanban (drag & drop); each card opens its application page |
+| CVs & letters | `/app/documents` | All documents, master CV, duplicate / delete, view counts |
 | Start | `/app/new` | Upload (PDF/DOCX/TXT) · paste text / LinkedIn · create with AI · scratch |
-| CV editor | `/app/resume/[id]` | Content forms · Design · Tailor to job · ATS & human checks · live preview · **AI chat on the right** |
+| CV editor | `/app/resume/[id]` | Content · Design · Tailor · Checks · live preview · **AI chat on the right** · Share · My info |
 | Letter editor | `/app/letter/[id]` | Generate from CV + job, tone/length, inline editing, AI chat |
-| Tracker | `/app/tracker` | Kanban (drag & drop) linking jobs to the CV/letter sent |
+| LinkedIn | `/app/linkedin` | Headline options, About, experience text and skills from your CV |
+| Profile | `/app/profile` | Details, links, application answers and context for the AI — all one click to copy |
+| Extension | `/app/extension` | Install guide for the Chrome extension |
+| Public CV | `/cv/[id]` · `/cv/view#…` | Shareable web CV with view alerts for the owner |
+
+**“My info”** sits in the top bar of every app page and editor: one click copies your email, phone, links or answers into any application form.
 
 ### AI features
 - **Import & structure** — PDF/DOCX text is extracted in the browser (pdf.js / mammoth), then parsed into a typed resume. Scanned PDFs are sent to the model as a document.
@@ -34,6 +42,16 @@ No key? The app runs in **Demo AI** mode (local heuristics) so every screen work
 - **Improve bullets** — outcome-first rewrites plus questions asking for real metrics.
 - **Cover letters** — built from real CV stories, tone & length controls, optional writing sample to match the user's voice.
 - **Local checks** — ATS health, "sounds human" cliché detector, and a parser plain-text view.
+
+- **Profile context** — extra facts, goals, style preferences and a writing sample are sent with every AI request (`src/lib/profile.ts`), so output gets more specific and sounds like the user.
+- **Outreach messages** — recruiter email, LinkedIn connection note (<300 chars), LinkedIn message, follow-up and thank-you note, each built around one real result.
+- **LinkedIn profile writer** — headlines, About, experience descriptions and skills in the CV's voice.
+
+### Shareable CV links
+`/api/share` stores published CVs and view events. With `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (run `supabase/schema.sql` first) links are short and tracked; owners see view counts and get a toast when someone opens their CV. In local dev an in-memory store is used. With neither, links fall back to a self-contained URL (CV compressed into the hash, no tracking).
+
+### Chrome extension
+See [`extension/README.md`](extension/README.md). Manifest V3, permissions `activeTab`, `scripting`, `storage` only. **Save this job** reads the posting (LinkedIn, Indeed, Workday, Greenhouse, Lever, Ashby, or any page) and opens `/app/capture`, which creates the job and prepares the kit. **Fill this form** fills recognised fields from the synced profile and highlights them — it never submits.
 
 ### Export
 PDF (browser print engine → real, selectable text, correct A4/Letter size), Word (.docx), plain text and JSON.
@@ -45,16 +63,24 @@ src/
   app/
     (marketing)/          landing + SEO pages
     app/                  the product (client, local-first)
-    api/ai/*              parse · generate · chat · tailor · match · cover-letter · improve · status
+    cv/                   public shared CV pages
+    api/ai/*              parse · generate · chat · tailor · match · cover-letter · messages · linkedin · improve · status
+    api/share/*           shareable links + view tracking
     sitemap.ts robots.ts manifest.ts opengraph-image.tsx
   components/
     resume/               ResumeDocument (6 templates, 4 regional formats)
     editor/               ChatPanel, ContentPanel, DesignPanel, TailorPanel, ChecksPanel, …
+    app/                  AppShell (sidebar), JobKit, QuickInfo, ShareCard, NewJobForm
     marketing/            landing sections
   lib/
     ai/                   provider switch, anthropic.ts, openai.ts, prompts, demo engine
     schema.ts             Zod schemas shared by both providers
-    store.ts              Zustand store (localStorage today, Supabase later)
+    store.ts              Zustand store (localStorage today, Supabase later; versioned migrations)
+    profile.ts            profile → AI context, quick-copy items, CV ↔ profile filling
+    client/kit.ts         one-job pipeline: tailor → cover letter + messages
+    server/shares.ts      share storage (Supabase REST / memory)
+extension/                Chrome extension (MV3)
+supabase/schema.sql       tables for shared CVs and views
     analysis.ts           ATS checks, keyword match, human check, plain-text render
 ```
 
@@ -64,4 +90,4 @@ src/
 - **OpenAI** (`openai.ts`): `responses.parse` with `zodTextFormat`.
 
 ## Connecting Supabase (next step)
-All persistence goes through `useStore` in `src/lib/store.ts`. To move to Supabase: add auth, create `resumes`, `cover_letters`, `jobs` tables (JSONB for content/design), and sync in the store actions (or swap the persist `storage` adapter). Components don't need to change.
+All persistence goes through `useStore` in `src/lib/store.ts`. To move to Supabase: add auth, create `profiles`, `resumes`, `cover_letters`, `jobs` tables (JSONB for content/design), and sync in the store actions (or swap the persist `storage` adapter). Components don't need to change.

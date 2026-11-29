@@ -16,7 +16,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
-import { AppTopBar, HydrationGate } from "@/components/app/AppShell";
+import { AppPage } from "@/components/app/AppShell";
 import { Button, Field, Input, Segmented, Textarea } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { api } from "@/lib/client/api";
@@ -29,14 +29,11 @@ type Mode = "upload" | "paste" | "ai" | "scratch";
 
 export default function NewPage() {
   return (
-    <>
-      <AppTopBar />
-      <HydrationGate>
-        <Suspense>
-          <NewInner />
-        </Suspense>
-      </HydrationGate>
-    </>
+    <AppPage title="New">
+      <Suspense>
+        <NewInner />
+      </Suspense>
+    </AppPage>
   );
 }
 
@@ -58,6 +55,7 @@ function NewInner() {
 
   const doc = params.get("doc") === "letter" ? "letter" : "cv";
   const template = (params.get("template") as TemplateId) || undefined;
+  const returnJob = params.get("job");
   const [mode, setMode] = useState<Mode | null>((params.get("mode") as Mode) || null);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
@@ -76,10 +74,16 @@ function NewInner() {
   const finish = useCallback(
     (content: Parameters<typeof createResume>[0], title?: string, region?: RegionId) => {
       const id = createResume(content, title, { ...(template ? { template } : {}), ...(region ? { region } : {}) });
+      if (returnJob) {
+        useStore.getState().updateJob(returnJob, { resumeId: id });
+        toast.success("CV ready — back to your application");
+        router.push(`/app/jobs/${returnJob}`);
+        return;
+      }
       toast.success("Your CV is ready", { description: "Chat with the AI on the right to change anything." });
       router.push(`/app/resume/${id}`);
     },
-    [createResume, router, template],
+    [createResume, router, template, returnJob],
   );
 
   if (doc === "letter") return <LetterStart resumes={resumes} onCreate={(p) => router.push(`/app/letter/${createLetter(p)}?generate=1`)} />;

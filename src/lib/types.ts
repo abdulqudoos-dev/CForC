@@ -119,6 +119,13 @@ export interface CoverLetter {
 
 export type JobStatus = "saved" | "applied" | "interview" | "offer" | "rejected";
 
+export type MessageKind = "email" | "linkedinNote" | "linkedinMessage" | "followUp" | "thankYou";
+
+export interface OutreachMessage {
+  subject: string;
+  body: string;
+}
+
 export interface JobApplication {
   id: string;
   company: string;
@@ -127,12 +134,80 @@ export interface JobApplication {
   location: string;
   description: string;
   status: JobStatus;
+  /** CV the kit starts from (usually the master CV). */
   resumeId: string | null;
+  /** Tailored copy created for this job. */
+  tailoredResumeId: string | null;
   coverLetterId: string | null;
   notes: string;
   fitScore: number | null;
+  fit: JobFit | null;
+  unsupported: string[];
+  contactName: string;
+  contactRole: string;
+  contactEmail: string;
+  messages: Partial<Record<MessageKind, OutreachMessage>>;
+  source: string;
+  appliedAt: number | null;
   createdAt: number;
   updatedAt: number;
+}
+
+export interface ProfileLink {
+  id: string;
+  label: string;
+  url: string;
+}
+
+/** Everything about the user that isn't a specific CV: links, application facts and AI context. */
+export interface Profile {
+  name: string;
+  headline: string;
+  email: string;
+  phone: string;
+  location: string;
+  linkedin: string;
+  github: string;
+  portfolio: string;
+  website: string;
+  links: ProfileLink[];
+  workAuthorization: string;
+  noticePeriod: string;
+  salaryExpectation: string;
+  workMode: string;
+  relocation: string;
+  yearsExperience: string;
+  /** Extra facts the AI may use (things not on the CV). */
+  about: string;
+  goals: string;
+  /** User's own writing, used to match their voice. */
+  voiceSample: string;
+  /** Style preferences / things to avoid. */
+  preferences: string;
+  defaultResumeId: string | null;
+}
+
+export interface LinkedInDraft {
+  resumeId: string;
+  targetRole: string;
+  headlines: string[];
+  about: string;
+  experiences: { id: string; role: string; company: string; description: string }[];
+  skills: string[];
+  tips: string[];
+  updatedAt: number;
+}
+
+export interface ShareInfo {
+  id: string;
+  token: string;
+  mode: "tracked" | "link";
+  url: string;
+  createdAt: number;
+  syncedAt: number;
+  views: number;
+  lastViewedAt: number | null;
+  seenViews: number;
 }
 
 export interface ChatMessage {
