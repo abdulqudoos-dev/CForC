@@ -6,6 +6,7 @@ import { Copy, Eye, FileText, MoreHorizontal, Plus, Sparkles, Star, Trash2, Uplo
 import { useState } from "react";
 import { AppPage } from "@/components/app/AppShell";
 import { ScaledResume } from "@/components/resume/ScaledResume";
+import { PreviewButton } from "@/components/resume/PreviewModal";
 import { Badge, Button, buttonClass } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { sampleContent } from "@/lib/sample";
@@ -21,7 +22,7 @@ export default function DocumentsPage() {
 
 function DashboardInner() {
   const router = useRouter();
-  const { resumes, letters, jobs, createResume, duplicateResume, deleteResume, deleteLetter, profile, updateProfile, shares } = useStore();
+  const { resumes, letters, jobs, createResume, duplicateResume, deleteResume, deleteLetter, profile, updateProfile, shares, updateDesign } = useStore();
   const masterId = profile.defaultResumeId;
   const [menu, setMenu] = useState<string | null>(null);
   const empty = resumes.length === 0 && letters.length === 0;
@@ -101,6 +102,13 @@ function DashboardInner() {
                     <ScaledResume resume={r} scale={0.28} />
                   </div>
                 </Link>
+                <PreviewButton
+                  resume={r}
+                  onApply={(template) => updateDesign(r.id, { template })}
+                  className="absolute inset-x-3 top-[244px] z-10 inline-flex items-center justify-center gap-1.5 rounded-lg bg-ink/85 py-2 text-xs font-medium text-white opacity-0 backdrop-blur transition group-hover:opacity-100 focus:opacity-100"
+                >
+                  <Eye className="size-3.5" /> Preview
+                </PreviewButton>
                 <div className="mt-2 flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium">{r.title}</div>

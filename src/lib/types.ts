@@ -1,4 +1,4 @@
-export type TemplateId = "aurora" | "classic" | "minimal" | "executive" | "sidebar" | "compact";
+export type TemplateId = "aurora" | "classic" | "minimal" | "executive" | "sidebar" | "compact" | "harvard" | "plain" | "timeline" | "nordic" | "elegant" | "tech" | "corporate" | "banner" | "columns";
 export type FontId = "sans" | "serif" | "grotesk" | "mono";
 export type RegionId = "us" | "uk" | "eu" | "gulf";
 export type SectionKey =

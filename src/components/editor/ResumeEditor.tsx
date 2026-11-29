@@ -36,6 +36,8 @@ import { PreviewPane } from "./PreviewPane";
 import { PrintPortal } from "./PrintPortal";
 import { ExportMenu } from "./ExportMenu";
 import { cn } from "@/lib/utils";
+import { PreviewButton } from "@/components/resume/PreviewModal";
+import type { TemplateId } from "@/lib/types";
 
 type Tab = "content" | "design" | "tailor" | "checks";
 type MobilePane = "edit" | "preview" | "ai";
@@ -100,6 +102,12 @@ export function ResumeEditor({ resume }: { resume: Resume }) {
     return data;
   }
 
+  const applyTemplate = (template: TemplateId) => {
+    snapshot();
+    updateDesign(resume.id, { template });
+    toast.success("Template applied", { description: "Use Undo to switch back." });
+  };
+
   const askAI = (text: string) => {
     setChatOpen(true);
     setPane("ai");
@@ -151,6 +159,13 @@ export function ResumeEditor({ resume }: { resume: Resume }) {
         </span>
         <div className="ml-auto flex items-center gap-1.5">
           <ProviderBadge />
+          <PreviewButton
+            resume={resume}
+            onApply={applyTemplate}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[13px] font-medium text-ink-2 transition hover:bg-paper-2"
+          >
+            <Eye className="size-4" /> <span className="hidden md:inline">Preview</span>
+          </PreviewButton>
           <QuickInfo />
           <ShareMenu resume={resume} />
           <button
@@ -195,6 +210,7 @@ export function ResumeEditor({ resume }: { resume: Resume }) {
               <DesignPanel
                 resume={resume}
                 setDesign={(p) => updateDesign(resume.id, p)}
+                onApplyTemplate={applyTemplate}
               />
             )}
             {tab === "tailor" && <TailorPanel resume={resume} applyContent={(c) => applyContent(c)} />}

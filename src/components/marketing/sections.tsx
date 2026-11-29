@@ -243,14 +243,14 @@ export function TemplateShowcase() {
             </h2>
           </div>
           <Link href="/templates" className={buttonClass("secondary", "md")}>
-            Browse all templates <ArrowRight />
+            Browse all {TEMPLATE_META.length} templates <ArrowRight />
           </Link>
         </div>
         <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-thin">
           {TEMPLATE_META.map((t, i) => (
             <Link key={t.id} href={`/app/new?template=${t.id}`} className="group shrink-0">
               <div className="overflow-hidden rounded-lg ring-1 ring-white/10 transition group-hover:-translate-y-2 group-hover:ring-lime/60">
-                <ScaledResume resume={sampleResume({ template: t.id, accent: ["#4f46e5", "#0f766e", "#334155", "#1e3a8a", "#e11d48", "#9333ea"][i] }, t.id)} scale={0.33} />
+                <ScaledResume resume={sampleResume({ template: t.id, accent: ["#4f46e5", "#0f766e", "#334155", "#1e3a8a", "#e11d48", "#9333ea", "#0d9488", "#2563eb", "#a16207"][i % 9] }, t.id)} scale={0.33} />
               </div>
               <div className="mt-3 flex items-center justify-between">
                 <span className="font-medium">{t.name}</span>

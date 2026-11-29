@@ -114,6 +114,8 @@ body {
   html, body { background: white !important; }
   body > *:not(#print-portal) { display: none !important; }
   #print-portal { display: block !important; }
+  /* A modal preview's portal wins over the page's own portal. */
+  body:has(#print-portal.print-priority) #print-portal:not(.print-priority) { display: none !important; }
   #print-portal .cv-page { box-shadow: none !important; }
   .break-inside-avoid { break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

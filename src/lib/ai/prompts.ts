@@ -41,7 +41,11 @@ How to respond:
 - Design fields you are not changing must be null.
 - If the user asks you to add something that isn't supported by facts (e.g. "say I led 20 people" when nothing suggests it), ask them to confirm it's true before adding it.
 - Keep reply short (1-4 sentences). Suggest 2-3 useful follow-up prompts.
-Available templates: aurora (modern, accent header), classic (serif, traditional), minimal (clean, lots of white space), executive (bold header band), sidebar (two-column with coloured sidebar), compact (dense single column).`;
+Available templates:
+- ATS-safe (best for job portals): plain (no colour or icons, pure text), harvard (monochrome serif, careers-office style), classic (serif, centred), compact (dense single column, fits one page)
+- Modern: aurora (accent headings), corporate (shaded section bars), nordic (dates in a left column), minimal (airy), timeline (vertical timeline), elegant (refined serif), tech (mono accents, tech stack at top)
+- Creative (best sent to a person): executive (bold colour band), banner (gradient header), sidebar (tinted left column), columns (details column on the right)
+If the user asks for an "ATS friendly" or "simple" look, prefer plain, harvard, classic or compact.`;
 
 export const CHAT_LETTER_SYSTEM = `You are the AI editor for a cover letter inside CForC. The user sees the letter live next to this chat and asks for changes.
 ${VOICE}

@@ -240,7 +240,7 @@ export function demoGenerate(prompt: string, role: string): ResumeContent {
 
 /* ------------------------------- chat -------------------------------- */
 
-const TEMPLATE_WORDS = ["aurora", "classic", "minimal", "executive", "sidebar", "compact"] as const;
+const TEMPLATE_WORDS = ["aurora", "classic", "minimal", "executive", "sidebar", "compact", "harvard", "plain", "timeline", "nordic", "elegant", "tech", "corporate", "banner", "columns"] as const;
 const COLOR_WORDS: Record<string, string> = {
   blue: "#2563eb",
   indigo: "#4f46e5",
@@ -270,8 +270,8 @@ export function demoChatResume(message: string, content: ResumeContent): ChatRes
   const changes: string[] = [];
   const design: ChatResumeResponse["design"] = { template: null, accent: null, font: null, density: null };
 
-  const tpl = TEMPLATE_WORDS.find((t) => m.includes(t));
-  if (tpl && /(template|layout|style|switch|use|change)/.test(m)) {
+  const tpl = TEMPLATE_WORDS.find((t) => m.includes(t)) ?? (/\bats\b/.test(m) && /(friendly|safe|simple|proof)/.test(m) ? "plain" : undefined);
+  if (tpl && /(template|layout|style|switch|use|change|make|ats)/.test(m)) {
     design.template = tpl;
     changes.push(`Switched to ${tpl} template`);
   }

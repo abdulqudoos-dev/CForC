@@ -1,9 +1,11 @@
 "use client";
 
-import { Check } from "lucide-react";
-import type { FontId, RegionId, Resume, ResumeDesign } from "@/lib/types";
+import { useState } from "react";
+import { Check, Eye } from "lucide-react";
+import type { FontId, RegionId, Resume, ResumeDesign, TemplateId } from "@/lib/types";
 import { ACCENTS } from "@/lib/sample";
-import { TEMPLATE_META } from "@/components/resume/ResumeDocument";
+import { TEMPLATE_CATEGORIES, TEMPLATE_META, type TemplateCategory } from "@/components/resume/ResumeDocument";
+import { PreviewModal } from "@/components/resume/PreviewModal";
 import { ScaledResume } from "@/components/resume/ScaledResume";
 import { Badge, Segmented } from "@/components/ui";
 import { cn } from "@/lib/utils";
@@ -22,33 +24,81 @@ const REGIONS: { id: RegionId; label: string; note: string }[] = [
   { id: "gulf", label: "Gulf / ME", note: "A4" },
 ];
 
-export function DesignPanel({ resume, setDesign }: { resume: Resume; setDesign: (p: Partial<ResumeDesign>) => void }) {
+export function DesignPanel({
+  resume,
+  setDesign,
+  onApplyTemplate,
+}: {
+  resume: Resume;
+  setDesign: (p: Partial<ResumeDesign>) => void;
+  onApplyTemplate?: (t: TemplateId) => void;
+}) {
   const d = resume.design;
+  const [cat, setCat] = useState<TemplateCategory | "all">("all");
+  const [preview, setPreview] = useState<TemplateId | null>(null);
   return (
     <div className="space-y-7">
+      {preview && (
+        <PreviewModal
+          resume={resume}
+          initialTemplate={preview}
+          onApply={(t) => (onApplyTemplate ? onApplyTemplate(t) : setDesign({ template: t }))}
+          onClose={() => setPreview(null)}
+        />
+      )}
       <div>
-        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Template</h3>
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Template</h3>
+          <button onClick={() => setPreview(d.template)} className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
+            <Eye className="size-3.5" /> Preview all
+          </button>
+        </div>
+        <div className="mb-3 flex flex-wrap gap-1">
+          {TEMPLATE_CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => setCat(c.id)}
+              className={cn("rounded-full border px-2.5 py-1 text-[11px] font-medium transition", cat === c.id ? "border-ink bg-ink text-white" : "border-line bg-white text-muted hover:text-ink")}
+            >
+              {c.label}
+              <span className="ml-1 opacity-60">{c.id === "all" ? TEMPLATE_META.length : TEMPLATE_META.filter((m) => m.category === c.id).length}</span>
+            </button>
+          ))}
+        </div>
+        {cat === "ats" && (
+          <p className="mb-3 rounded-xl bg-emerald-50 px-3 py-2 text-[11px] text-emerald-900">
+            Single column, standard headings, no graphics. Use these for big company portals like Workday, Taleo and iCIMS.
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-3">
-          {TEMPLATE_META.map((t) => (
-            <button key={t.id} onClick={() => setDesign({ template: t.id })} className="group text-left">
+          {TEMPLATE_META.filter((t) => cat === "all" || t.category === cat).map((t) => (
+            <div key={t.id} className="group text-left">
               <div
                 className={cn(
                   "relative overflow-hidden rounded-lg ring-1 transition",
                   d.template === t.id ? "ring-2 ring-brand" : "ring-line group-hover:ring-ink/30",
                 )}
               >
-                <ScaledResume resume={{ ...resume, design: { ...d, template: t.id } }} scale={0.2} />
+                <button onClick={() => setDesign({ template: t.id })} className="block text-left" aria-label={`Use ${t.name}`}>
+                  <ScaledResume resume={{ ...resume, design: { ...d, template: t.id } }} scale={0.2} />
+                </button>
                 {d.template === t.id && (
                   <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-brand text-white">
                     <Check className="size-3" />
                   </span>
                 )}
+                <button
+                  onClick={() => setPreview(t.id)}
+                  className="absolute inset-x-2 bottom-2 inline-flex items-center justify-center gap-1 rounded-lg bg-ink/85 py-1.5 text-[11px] font-medium text-white opacity-0 backdrop-blur transition group-hover:opacity-100"
+                >
+                  <Eye className="size-3.5" /> Preview
+                </button>
               </div>
-              <div className="mt-1.5 flex items-center justify-between">
-                <span className="text-[13px] font-medium">{t.name}</span>
+              <div className="mt-1.5 flex items-center justify-between gap-1">
+                <span className="truncate text-[13px] font-medium">{t.name}</span>
                 <Badge tone={t.ats === "Excellent" ? "green" : t.ats === "Great" ? "brand" : "amber"}>ATS {t.ats}</Badge>
               </div>
-            </button>
+            </div>
           ))}
         </div>
       </div>

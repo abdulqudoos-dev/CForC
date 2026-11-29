@@ -79,7 +79,7 @@ export const ResumeContentSchema = z.object({
 
 export const DesignPatchSchema = z.object({
   template: z
-    .enum(["aurora", "classic", "minimal", "executive", "sidebar", "compact"])
+    .enum(["aurora", "classic", "minimal", "executive", "sidebar", "compact", "harvard", "plain", "timeline", "nordic", "elegant", "tech", "corporate", "banner", "columns"])
     .nullable()
     .describe("Set only if the user asked to change the template"),
   accent: z.string().nullable().describe("Hex colour like #4f46e5, only if asked"),

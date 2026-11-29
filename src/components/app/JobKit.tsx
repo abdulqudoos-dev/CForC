@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   Check,
   ExternalLink,
+  Eye,
   FileText,
   FileType2,
   Gauge,
@@ -35,6 +36,7 @@ import { applicationResume, baseResume, letterForJob, messagesForJob, prepareEve
 import { exportDocx, exportLetterDocx, exportPdf } from "@/lib/client/export";
 import { Badge, Button, buttonClass, Field, Input, ScoreRing, Segmented, Textarea } from "@/components/ui";
 import { ScaledResume } from "@/components/resume/ScaledResume";
+import { PreviewButton } from "@/components/resume/PreviewModal";
 import { ResumeDocument } from "@/components/resume/ResumeDocument";
 import { LetterDocument } from "@/components/resume/LetterDocument";
 import { PrintPortal } from "@/components/editor/PrintPortal";
@@ -416,6 +418,13 @@ function CvTab({
             <Button variant={tailored ? "outline" : "brand"} loading={running} onClick={onTailor}>
               {!running && (tailored ? <RefreshCw /> : <Sparkles />)} {tailored ? "Re-tailor" : "Tailor for this job"}
             </Button>
+            <PreviewButton
+              resume={appCv}
+              onApply={(template) => useStore.getState().updateDesign(appCv.id, { template })}
+              className={buttonClass("outline", "md")}
+            >
+              <Eye /> Preview
+            </PreviewButton>
             <Link href={`/app/resume/${appCv.id}`} className={buttonClass("outline", "md")}>
               <Pencil /> Edit
             </Link>

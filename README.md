@@ -53,6 +53,9 @@ No key? The app runs in **Demo AI** mode (local heuristics) so every screen work
 ### Chrome extension
 See [`extension/README.md`](extension/README.md). Manifest V3, permissions `activeTab`, `scripting`, `storage` only. **Save this job** reads the posting (LinkedIn, Indeed, Workday, Greenhouse, Lever, Ashby, or any page) and opens `/app/capture`, which creates the job and prepares the kit. **Fill this form** fills recognised fields from the synced profile and highlights them — it never submits.
 
+### Templates & preview
+15 templates, each rated for ATS compatibility (Excellent / Great / Good) and grouped as **ATS-safe** (Plain ATS, Harvard, Classic, Compact), **Modern** (Aurora, Corporate, Nordic, Minimal, Timeline, Elegant, Tech) and **Creative** (Executive, Banner, Sidebar, Columns). **Preview** opens any CV full-size with a template strip: browse with ← →, see the ATS note and page count, download a PDF, or apply the template (undoable). Available in the editor, the Design tab, CVs & letters, the job page and the public `/templates` gallery.
+
 ### Export
 PDF (browser print engine → real, selectable text, correct A4/Letter size), Word (.docx), plain text and JSON.
 
@@ -68,7 +71,7 @@ src/
     api/share/*           shareable links + view tracking
     sitemap.ts robots.ts manifest.ts opengraph-image.tsx
   components/
-    resume/               ResumeDocument (6 templates, 4 regional formats)
+    resume/               ResumeDocument (15 templates in ATS-safe / Modern / Creative, 4 regional formats), PreviewModal
     editor/               ChatPanel, ContentPanel, DesignPanel, TailorPanel, ChecksPanel, …
     app/                  AppShell (sidebar), JobKit, QuickInfo, ShareCard, NewJobForm
     marketing/            landing sections
